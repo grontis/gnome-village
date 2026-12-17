@@ -1,0 +1,68 @@
+.header {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#1b3429, var(--moss-deep));
+  color: #ffffff;
+}
+
+.hills {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* No room beside the menu, so the lanterns would sit behind it. */
+@media (width < 1100px) {
+  .lantern {
+    display: none;
+  }
+}
+
+.inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px var(--gap) 44px;
+}
+
+.brand {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The solid background keeps the words readable wherever the hills fall. */
+.nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #1b3429;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  border-color: #ffffff;
+}
+
+.nav a[aria-current='page'] {
+  background: #ffffff;
+  color: var(--moss-deep);
+  font-weight: 700;
+}

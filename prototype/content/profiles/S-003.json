@@ -1,0 +1,20 @@
+{
+  "student_code": "S-003",
+  "goal_ids": [
+    "g-001"
+  ],
+  "input": {
+    "uses_switch": false,
+    "repeat_guard_ms": 300
+  },
+  "display": {
+    "choices": 3,
+    "target_size": "standard",
+    "motion": "full"
+  },
+  "audio": {
+    "prompts": false,
+    "feedback": false,
+    "volume": 1
+  }
+}

@@ -1,0 +1,55 @@
+.scroller {
+  position: relative; /* Contains the hidden heading, which would widen the page. */
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+  padding: 8px 12px;
+  border-top: 1px solid var(--surface-sunken);
+  text-align: left;
+}
+
+.table thead th {
+  border-top: 0;
+  background: var(--moss-tint);
+  white-space: nowrap;
+}
+
+.table tbody th {
+  min-width: 8.5em;
+  font-weight: 400;
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.voided {
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.reasons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reasons legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The background is first so that make-icons.mjs can square it off for the maskable icon. -->
+  <rect id="background" width="512" height="512" rx="104" fill="#2f5a45"/>
+  <circle cx="256" cy="290" r="168" fill="#3d7058"/>
+  <path d="M196 152a60 60 0 0 1 120 0" fill="none" stroke="#fdf0d8" stroke-width="18" stroke-linecap="round"/>
+  <path d="M256 128 356 206H156z" fill="#fdf0d8" stroke="#fdf0d8" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="172" y="206" width="168" height="168" rx="14" fill="#f2a93b"/>
+  <path d="M256 236c30 36 44 58 44 82a44 44 0 0 1-88 0c0-24 14-46 44-82z" fill="#fff8e8"/>
+  <path d="M179 206v168M333 206v168" stroke="#fdf0d8" stroke-width="14"/>
+  <rect x="150" y="366" width="212" height="36" rx="14" fill="#fdf0d8"/>
+</svg>

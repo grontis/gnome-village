@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 280" width="220" height="280">
+  <ellipse cx="110" cy="268" rx="70" ry="9" fill="#12211f" opacity=".35"/>
+  <path fill="#5b3c2b" d="M60 262Q56 240 80 238L102 240V264Q66 270 60 262zM160 262Q164 240 140 238L118 240V264Q154 270 160 262z"/>
+  <path fill="#7b563d" d="M78 232h26v12H76zM116 232h26l2 12h-28z"/>
+  <path fill="#34647a" d="M72 160Q44 170 42 206L60 210Q66 190 82 182zM148 160Q176 170 178 206L160 210Q154 190 138 182z"/>
+  <circle cx="51" cy="212" r="12" fill="#f6cfad"/><circle cx="169" cy="212" r="12" fill="#f6cfad"/>
+  <path fill="#3d7288" d="M68 158Q110 140 152 158L164 232Q110 252 56 232z"/>
+  <path fill="#2f5a6d" d="M58 219Q110 240 162 219L164 232Q110 252 56 232z"/>
+  <path fill="#5b3c2b" d="M61 200Q110 218 159 200L161 212Q110 231 59 212z"/>
+  <path fill="#e3b04b" d="M99 207h22q3 0 3 3v10q0 3-3 3H99q-3 0-3-3v-10q0-3 3-3zm4 6v5h14v-5z"/>
+  <ellipse cx="66" cy="126" rx="11" ry="13" fill="#eeb994"/><ellipse cx="154" cy="126" rx="11" ry="13" fill="#eeb994"/>
+  <ellipse cx="110" cy="126" rx="44" ry="33" fill="#f6cfad"/>
+  <path fill="#f7f0e2" d="M66 132Q58 172 82 190Q86 204 98 202Q110 218 122 202Q134 204 138 190Q162 172 154 132Q144 146 110 146T66 132z"/>
+  <path fill="none" stroke="#dccfb8" stroke-width="3" stroke-linecap="round" d="M88 168q3 14 10 20M132 168q-3 14-10 20M110 174v20"/>
+  <circle cx="92" cy="119" r="5" fill="#2b2320"/><circle cx="128" cy="119" r="5" fill="#2b2320"/>
+  <circle cx="94" cy="117" r="1.6" fill="#fff"/><circle cx="130" cy="117" r="1.6" fill="#fff"/>
+  <g fill="#ec9c85" opacity=".6"><circle cx="78" cy="131" r="8"/><circle cx="142" cy="131" r="8"/></g>
+  <path fill="#fffaf0" d="M110 145Q96 136 84 142Q74 148 66 142Q72 162 90 160Q104 158 110 148Q116 158 130 160Q148 162 154 142Q146 148 136 142Q124 136 110 145z"/>
+  <ellipse cx="110" cy="134" rx="13" ry="12" fill="#e89c78"/><ellipse cx="106" cy="130" rx="4" ry="3" fill="#f5bd9f"/>
+  <path fill="#b8463f" d="M58 110Q66 84 78 60Q94 22 132 8Q150 4 152 18Q150 28 138 34Q148 60 154 82L162 110Q110 88 58 110z"/>
+  <path fill="#963530" d="M138 34Q128 40 120 38Q134 62 138 98L162 110L154 82Q148 60 138 34z"/>
+  <path fill="#f0e2c4" d="M52 106Q110 78 168 106Q174 114 168 121Q110 95 52 121Q46 114 52 106z"/>
+  <circle cx="148" cy="16" r="10" fill="#f0e2c4"/>
+</svg>

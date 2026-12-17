@@ -1,0 +1,15 @@
+{
+  "assets": {
+    "background": "background.svg",
+    "fog": "fog.svg",
+    "gnome.happy": "gnome-happy.svg",
+    "gnome.resting": "gnome.svg",
+    "ground": "ground.svg",
+    "house.large": "house-large.svg",
+    "house.small": "house-small.svg",
+    "lantern.fog": "lantern-fog.svg",
+    "lantern.lit": "lantern-lit.svg",
+    "lantern.unlit": "lantern-unlit.svg",
+    "tree.near": "tree-near.svg"
+  }
+}

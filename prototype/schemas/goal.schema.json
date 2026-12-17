@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gnome-village:goal:v1",
+  "title": "Goal",
+  "type": "object",
+  "properties": {
+    "goal_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "skill_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "items": {
+      "minItems": 2,
+      "maxItems": 26,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 20,
+        "pattern": "^[^|,\"\\s]+$"
+      },
+      "uniqueItems": true
+    },
+    "distractor_pool": {
+      "anyOf": [
+        {
+          "minItems": 2,
+          "maxItems": 26,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20,
+            "pattern": "^[^|,\"\\s]+$"
+          },
+          "uniqueItems": true
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "choices_shown": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 2
+        },
+        {
+          "type": "number",
+          "const": 3
+        }
+      ]
+    },
+    "probe": {
+      "type": "object",
+      "properties": {
+        "trials_per_item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "form_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "additionalProperties": false
+    },
+    "mastery": {
+      "type": "object",
+      "properties": {
+        "accuracy": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        },
+        "consecutive_probes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false
+    },
+    "play": {
+      "type": "object",
+      "properties": {
+        "questions_per_session": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 30
+        },
+        "hint_1_after": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint_2_after": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "light_after": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "goal_id",
+    "skill_id",
+    "items",
+    "distractor_pool"
+  ],
+  "additionalProperties": false
+}

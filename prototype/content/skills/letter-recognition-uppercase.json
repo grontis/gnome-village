@@ -1,0 +1,136 @@
+{
+  "skill_id": "letter-recognition-uppercase",
+  "name": "Uppercase letters",
+  "items": [
+    {
+      "item_id": "A",
+      "label": "A",
+      "spoken": "Tap the letter A."
+    },
+    {
+      "item_id": "B",
+      "label": "B",
+      "spoken": "Tap the letter B."
+    },
+    {
+      "item_id": "C",
+      "label": "C",
+      "spoken": "Tap the letter C."
+    },
+    {
+      "item_id": "D",
+      "label": "D",
+      "spoken": "Tap the letter D."
+    },
+    {
+      "item_id": "E",
+      "label": "E",
+      "spoken": "Tap the letter E."
+    },
+    {
+      "item_id": "F",
+      "label": "F",
+      "spoken": "Tap the letter F."
+    },
+    {
+      "item_id": "G",
+      "label": "G",
+      "spoken": "Tap the letter G."
+    },
+    {
+      "item_id": "H",
+      "label": "H",
+      "spoken": "Tap the letter H."
+    },
+    {
+      "item_id": "I",
+      "label": "I",
+      "spoken": "Tap the letter I."
+    },
+    {
+      "item_id": "J",
+      "label": "J",
+      "spoken": "Tap the letter J."
+    },
+    {
+      "item_id": "K",
+      "label": "K",
+      "spoken": "Tap the letter K."
+    },
+    {
+      "item_id": "L",
+      "label": "L",
+      "spoken": "Tap the letter L."
+    },
+    {
+      "item_id": "M",
+      "label": "M",
+      "spoken": "Tap the letter M."
+    },
+    {
+      "item_id": "N",
+      "label": "N",
+      "spoken": "Tap the letter N."
+    },
+    {
+      "item_id": "O",
+      "label": "O",
+      "spoken": "Tap the letter O."
+    },
+    {
+      "item_id": "P",
+      "label": "P",
+      "spoken": "Tap the letter P."
+    },
+    {
+      "item_id": "Q",
+      "label": "Q",
+      "spoken": "Tap the letter Q."
+    },
+    {
+      "item_id": "R",
+      "label": "R",
+      "spoken": "Tap the letter R."
+    },
+    {
+      "item_id": "S",
+      "label": "S",
+      "spoken": "Tap the letter S."
+    },
+    {
+      "item_id": "T",
+      "label": "T",
+      "spoken": "Tap the letter T."
+    },
+    {
+      "item_id": "U",
+      "label": "U",
+      "spoken": "Tap the letter U."
+    },
+    {
+      "item_id": "V",
+      "label": "V",
+      "spoken": "Tap the letter V."
+    },
+    {
+      "item_id": "W",
+      "label": "W",
+      "spoken": "Tap the letter W."
+    },
+    {
+      "item_id": "X",
+      "label": "X",
+      "spoken": "Tap the letter X."
+    },
+    {
+      "item_id": "Y",
+      "label": "Y",
+      "spoken": "Tap the letter Y."
+    },
+    {
+      "item_id": "Z",
+      "label": "Z",
+      "spoken": "Tap the letter Z."
+    }
+  ]
+}

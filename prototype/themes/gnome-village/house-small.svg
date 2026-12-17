@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 300" width="280" height="300">
+  <ellipse cx="140" cy="288" rx="96" ry="9" fill="#12211f" opacity=".35"/>
+  <path fill="#6f6350" d="M190 36h26v60h-26z"/><path fill="#8d7e66" d="M185 28h36v13h-36z"/>
+  <path fill="#e9dcc2" d="M78 150H202Q196 216 216 278Q140 298 64 278Q84 216 78 150z"/>
+  <path fill="#d3c2a3" d="M176 150H202Q196 216 216 278Q200 283 182 285Q172 220 176 150z"/>
+  <path fill="#9c8a6a" d="M78 150H202L201 172Q140 192 79 172z" opacity=".55"/>
+  <path fill="#624a72" d="M14 156Q16 64 140 40Q264 64 266 156Q262 172 236 168Q140 194 44 168Q18 172 14 156z"/>
+  <path fill="#8a6a9a" d="M14 152Q16 60 140 36Q264 60 266 152Q258 162 236 156Q140 180 44 156Q22 162 14 152z"/>
+  <g fill="#f3e8d0"><ellipse cx="112" cy="72" rx="20" ry="13"/><ellipse cx="60" cy="122" rx="17" ry="14"/><ellipse cx="150" cy="128" rx="24" ry="17"/><ellipse cx="200" cy="90" rx="17" ry="13"/><ellipse cx="236" cy="136" rx="13" ry="11"/></g>
+  <path fill="#5b3c2b" d="M96 284V226Q98 198 122 198T148 226V287Q120 289 96 284z"/>
+  <path fill="#80573c" d="M102 283V228Q104 205 122 205T142 228V286Q120 287 102 283z"/>
+  <path fill="none" stroke="#5b3c2b" stroke-width="3" d="M115 206V285M129 206V286"/>
+  <circle cx="136" cy="248" r="4" fill="#e3b04b"/>
+  <circle cx="178" cy="222" r="19" fill="#5b3c2b"/><circle cx="178" cy="222" r="14" fill="#ffd877"/>
+  <path fill="none" stroke="#5b3c2b" stroke-width="3.5" d="M178 208V236M164 222H192"/>
+</svg>

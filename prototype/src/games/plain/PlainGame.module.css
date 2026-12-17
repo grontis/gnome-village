@@ -1,0 +1,40 @@
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.track {
+  flex: none;
+  width: min(420px, 70%);
+  height: 14px;
+  margin-top: 20px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-raised);
+}
+
+.fill {
+  height: 100%;
+  background: var(--moss);
+  transform-origin: left;
+}
+
+/* Contrast themes give every background the page's colour, and the bar would always look empty. */
+@media (forced-colors: active) {
+  .fill {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+/* Auto margins centre the activity, and unlike justify-content they never cut off its top. */
+.activity {
+  width: 100%;
+  margin: auto 0;
+}

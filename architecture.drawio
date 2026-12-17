@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="gnome-village-architecture" name="Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="928" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Gnome Village: system architecture" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="32" width="848" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="key" value="Green: built in prototype zero. Gray: added later with the backend. Dashed arrows: the two sync streams." style="text;html=1;align=left;verticalAlign=middle;fontSize=13;fontColor=#555555;strokeColor=none;fillColor=none;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="40" y="72" width="848" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="device" value="Classroom device: built in prototype zero" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=16;spacingTop=10;fontStyle=1;fontSize=14;fillColor=none;strokeColor=#82b366;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="464" height="464" as="geometry" />
+        </mxCell>
+        <mxCell id="game" value="&lt;b&gt;Game layer&lt;/b&gt;&lt;br&gt;Gnome village, lanterns, rewards" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="24" y="56" width="200" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="templates" value="&lt;b&gt;Activity templates&lt;/b&gt;&lt;br&gt;Pick one of N, driven by intents" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="24" y="192" width="200" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="core" value="&lt;b&gt;Learning core&lt;/b&gt;&lt;br&gt;Skills, items, mastery, probe modes" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="24" y="328" width="200" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="outbox" value="&lt;b&gt;Trial outbox&lt;/b&gt;&lt;br&gt;Append-only, feeds CSV export" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="248" y="56" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="input" value="&lt;b&gt;Input adapters&lt;/b&gt;&lt;br&gt;Touch, keyboard now; switch later" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="248" y="192" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="cache" value="&lt;b&gt;Config cache&lt;/b&gt;&lt;br&gt;Goals, profiles, content" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="device">
+          <mxGeometry x="248" y="328" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" value="AWS backend: added later" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;container=1;collapsible=0;verticalAlign=top;align=left;spacingLeft=16;spacingTop=10;fontStyle=1;fontSize=14;fillColor=none;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="648" y="120" width="240" height="464" as="geometry" />
+        </mxCell>
+        <mxCell id="events" value="&lt;b&gt;Event store&lt;/b&gt;&lt;br&gt;DynamoDB, keyed by trial ID" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="backend">
+          <mxGeometry x="24" y="56" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;API&lt;/b&gt;&lt;br&gt;ASP.NET Core on AWS Lambda" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="backend">
+          <mxGeometry x="24" y="192" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="store" value="&lt;b&gt;Config store&lt;/b&gt;&lt;br&gt;DynamoDB, set from teacher dashboard" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="backend">
+          <mxGeometry x="24" y="328" width="192" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="trials-up" value="trials up" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;fontSize=12;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="outbox" target="events">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="config-down" value="config down" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;endArrow=block;endFill=1;fontSize=12;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="store" target="cache">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

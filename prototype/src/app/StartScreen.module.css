@@ -1,0 +1,32 @@
+/* Close enough together for Start to be in view at 1366 x 768. */
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.start {
+  min-width: 260px;
+  min-height: 64px;
+  border-radius: var(--radius);
+  font-size: 1.5rem;
+}

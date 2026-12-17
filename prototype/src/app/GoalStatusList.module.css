@@ -1,0 +1,31 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  gap: 12px;
+}
+
+.goal {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mark[data-met='true'] {
+  border-color: var(--good);
+  background: var(--good);
+  color: #ffffff;
+}

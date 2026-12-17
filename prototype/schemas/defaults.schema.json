@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gnome-village:defaults:v1",
+  "title": "Defaults",
+  "type": "object",
+  "properties": {
+    "choices_shown": {
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 2
+        },
+        {
+          "type": "number",
+          "const": 3
+        }
+      ]
+    },
+    "probe": {
+      "type": "object",
+      "properties": {
+        "trials_per_item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "form_seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "trials_per_item",
+        "form_seed"
+      ],
+      "additionalProperties": false
+    },
+    "mastery": {
+      "type": "object",
+      "properties": {
+        "accuracy": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1
+        },
+        "consecutive_probes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "required": [
+        "accuracy",
+        "consecutive_probes"
+      ],
+      "additionalProperties": false
+    },
+    "play": {
+      "type": "object",
+      "properties": {
+        "questions_per_session": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 30
+        },
+        "hint_1_after": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint_2_after": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "light_after": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "questions_per_session",
+        "hint_1_after",
+        "hint_2_after",
+        "light_after"
+      ],
+      "additionalProperties": false
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "advance": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "tap"
+          ]
+        },
+        "pause_ms": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 5000
+        }
+      },
+      "required": [
+        "advance",
+        "pause_ms"
+      ],
+      "additionalProperties": false
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "uses_switch": {
+          "type": "boolean"
+        },
+        "repeat_guard_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "uses_switch",
+        "repeat_guard_ms"
+      ],
+      "additionalProperties": false
+    },
+    "display": {
+      "type": "object",
+      "properties": {
+        "choices": {
+          "anyOf": [
+            {
+              "type": "number",
+              "const": 2
+            },
+            {
+              "type": "number",
+              "const": 3
+            }
+          ]
+        },
+        "target_size": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "large"
+          ]
+        },
+        "motion": {
+          "type": "string",
+          "enum": [
+            "full",
+            "reduced"
+          ]
+        }
+      },
+      "required": [
+        "choices",
+        "target_size",
+        "motion"
+      ],
+      "additionalProperties": false
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "prompts": {
+          "type": "boolean"
+        },
+        "feedback": {
+          "type": "boolean"
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "prompts",
+        "feedback",
+        "volume"
+      ],
+      "additionalProperties": false
+    },
+    "game": {
+      "type": "string",
+      "enum": [
+        "gnome-village",
+        "plain"
+      ]
+    }
+  },
+  "required": [
+    "choices_shown",
+    "probe",
+    "mastery",
+    "play",
+    "feedback",
+    "input",
+    "display",
+    "audio",
+    "game"
+  ],
+  "additionalProperties": false
+}

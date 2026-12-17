@@ -1,0 +1,20 @@
+{
+  "goal_id": "g-002",
+  "skill_id": "letter-recognition-uppercase",
+  "items": [
+    "E",
+    "F",
+    "M",
+    "W"
+  ],
+  "distractor_pool": null,
+  "choices_shown": 3,
+  "probe": {
+    "trials_per_item": 2,
+    "form_seed": 2
+  },
+  "mastery": {
+    "accuracy": 0.8,
+    "consecutive_probes": 3
+  }
+}

@@ -1,0 +1,272 @@
+.root {
+  --choice-size: max(var(--target-standard), min(18vh, 14vw));
+  --badge-size: 42px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 24px 12px;
+}
+
+.large {
+  --choice-size: max(var(--target-large), min(30vh, 20vw));
+  --badge-size: 56px;
+}
+
+/* The prompt and the feedback share one line of fixed height, so nothing moves when either appears. */
+.message {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.prompt,
+.feedback {
+  grid-area: 1 / 1;
+  padding: 2px 22px;
+  border-radius: 22px;
+  background: var(--surface-raised);
+  font-size: 24px;
+  line-height: 36px;
+}
+
+.covered {
+  visibility: hidden;
+}
+
+.feedback:empty {
+  visibility: hidden;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap);
+  border-radius: 28px;
+}
+
+/* Three large choices do not fit side by side here: two above, one below. */
+@media (max-width: 695px) and (min-height: 600px) {
+  .large .choices {
+    max-width: calc(2 * var(--choice-size) + var(--target-gap));
+  }
+}
+
+/*
+ * Below the supported height, as when the page is zoomed to 200%. A second row would be out of
+ * sight, so large choices shrink to fit in one, but never below the standard size. 260px is
+ * everything else in a session: the Pause bar, the lanterns, the words and the replay button.
+ */
+@media (max-height: 599px) {
+  .large {
+    --choice-size: clamp(
+      var(--target-standard),
+      min(100vh - 260px, (100vw - 48px - 2 * var(--target-gap)) / 3),
+      var(--target-large)
+    );
+  }
+}
+
+.choices:focus-visible {
+  outline-offset: 6px;
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.85);
+}
+
+.choice {
+  --edge: var(--line);
+  --lift: 0 6px 0 rgb(28 42 35 / 0.35);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--choice-size);
+  height: var(--choice-size);
+  padding: 0;
+  border: 4px solid var(--edge);
+  border-radius: 28px;
+  background: var(--surface-raised);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.letter {
+  font-size: calc(var(--choice-size) * 0.66);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Waiting for the prompt or for the next question: flat and quieter, still easy to read. */
+.choice[aria-disabled] {
+  --lift: 0 0 0 transparent;
+
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.choice:focus-visible {
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.choice:not([aria-disabled]):active {
+  --edge: var(--ink);
+
+  background: var(--moss-tint);
+  box-shadow: inset 0 0 0 4px var(--ink);
+}
+
+/* ------------------------------------------- feedback and hint, by shape as well as colour */
+
+.choice.correct {
+  --edge: var(--good);
+
+  border-width: 10px;
+  background: var(--good-tint);
+  color: var(--ink);
+}
+
+.choice.incorrect {
+  --edge: var(--again);
+
+  border-width: 10px;
+  border-style: double;
+  background: var(--again-tint);
+  color: var(--ink);
+}
+
+.choice.neutral {
+  --edge: var(--ink);
+
+  border-width: 8px;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.choice.hint {
+  --edge: var(--amber-deep);
+
+  border-width: 9px;
+  border-style: dashed;
+  background: var(--amber-tint);
+  color: var(--ink);
+}
+
+.badge {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  display: grid;
+  place-items: center;
+  width: var(--badge-size);
+  height: var(--badge-size);
+  border: 4px solid #ffffff;
+  border-radius: 50%;
+  background: var(--edge);
+  color: #ffffff;
+}
+
+.incorrect .badge {
+  border-radius: 14px;
+}
+
+.badge svg {
+  width: 62%;
+  height: 62%;
+}
+
+/* --------------------------------------------------------------------- replay and next */
+
+/* Three columns, so that Next appearing does not push the replay button sideways. */
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 24px;
+  border: 3px solid var(--moss);
+  border-radius: 28px;
+  background: var(--surface-raised);
+  color: var(--moss-deep);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.control:not([aria-disabled]):active {
+  background: var(--moss-tint);
+}
+
+.control[aria-disabled] {
+  border-color: var(--line);
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+.controlIcon {
+  width: 28px;
+  height: 28px;
+}
+
+.replay {
+  grid-column: 2;
+}
+
+.next {
+  grid-column: 3;
+  justify-self: start;
+  border-color: #ffffff;
+  background: var(--moss);
+  color: #ffffff;
+}
+
+.next:only-child {
+  grid-column: 2;
+}
+
+.next:not([aria-disabled]):active {
+  background: var(--moss-deep);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion .choice {
+    transition: transform 120ms ease-out;
+  }
+
+  .motion .choice:not([aria-disabled]) {
+    transform: translateY(-3px);
+  }
+
+  .motion .choice:not([aria-disabled]):active {
+    transform: translateY(3px) scale(0.97);
+    transition-duration: 0ms;
+  }
+
+  .motion .badge {
+    animation: appear 220ms ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}

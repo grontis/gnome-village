@@ -1,0 +1,155 @@
+.section {
+  gap: 24px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 24px 32px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 6px;
+}
+
+.field > label,
+.group > legend {
+  font-weight: 700;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.control {
+  width: 130px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+}
+
+.control[aria-invalid] {
+  border-color: var(--danger);
+}
+
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 60px);
+  gap: 10px;
+  width: 100%;
+}
+
+/* The checkbox covers its whole tile. Chosen letters get a thick edge and a tick as well as a colour. */
+.letter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  font-size: 1.4rem;
+}
+
+.letter input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.letter:has(:checked) {
+  border-width: 4px;
+  border-color: var(--moss);
+  background: var(--moss-tint);
+  font-weight: 700;
+}
+
+.letter:has(:checked)::after {
+  content: '✓' / '';
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.letter:has(:focus-visible) {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.letterButton {
+  height: 60px;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+.changed {
+  color: var(--amber-deep);
+  font-size: 0.95rem;
+}
+
+.changed::before {
+  content: '● ' / '';
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.status {
+  min-height: 1.5em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 24px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  box-shadow: 0 -2px 16px rgb(28 42 35 / 18%);
+}
+
+/* Stays in view, so that Save is always at hand in a long form. In a small or zoomed window it would cover the form. */
+@media (min-width: 480px) and (min-height: 360px) {
+  .actions {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.actions .status {
+  flex: 1 1 260px;
+}
+
+/* Keeps a focused control clear of the sticky bar. */
+.section :is(input, select) {
+  scroll-margin-bottom: 160px;
+}

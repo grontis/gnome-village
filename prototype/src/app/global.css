@@ -1,0 +1,309 @@
+/*
+ * Design tokens shared by every layer. Components use CSS Modules and these
+ * variables; they do not define colours of their own unless they are part of a
+ * game's scene.
+ */
+@import '@fontsource/andika/latin-400.css';
+@import '@fontsource/andika/latin-700.css';
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces: a misty morning wood. */
+  --surface: #edf3ef;
+  --surface-raised: #ffffff;
+  --surface-sunken: #dde7e1;
+  --line: #6b7f74; /* 3:1 on both surfaces, for control borders */
+
+  --ink: #1c2a23;
+  --ink-soft: #47594f; /* 4.5:1 on --surface */
+
+  /* Moss: primary actions. White text on it passes AA. */
+  --moss: #2f5a45;
+  --moss-deep: #214233;
+  --moss-tint: #d3e5da;
+
+  /* Lantern amber: decoration and highlights, never text. */
+  --amber: #f2a93b;
+  --amber-deep: #8a5300; /* 4.5:1 on white, for amber text and outlines */
+  --amber-tint: #fdf0d8;
+
+  /* Feedback. Always paired with a shape or words, never colour alone. */
+  --good: #1f6b3f;
+  --good-tint: #d8efdf;
+  --again: #4a5a80; /* a calm blue: "try again" is not an alarm */
+  --again-tint: #e1e6f2;
+
+  --danger: #a3281f;
+  --danger-tint: #fae4e1;
+
+  --focus: #1447c9;
+
+  --font: 'Andika', system-ui, sans-serif;
+  --radius: 16px;
+  --radius-small: 10px;
+  --gap: 24px;
+
+  /* Choice buttons: technical-spec.md, "Input and accessibility". */
+  --target-standard: 120px;
+  --target-large: 200px;
+  --target-gap: 24px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* One focus style everywhere: dark ring with a white halo, visible on any scene. */
+:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #ffffff;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------ teacher's screens */
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px var(--gap) 64px;
+}
+
+.page > * + * {
+  margin-top: 32px;
+}
+
+.page-narrow {
+  max-width: 720px;
+}
+
+.page h1 {
+  font-size: 2rem;
+  line-height: 1.25;
+}
+
+.page h2 {
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+/* Headings and messages take focus only so that a screen reader lands on them. */
+.page [tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.page a {
+  color: var(--moss);
+}
+
+.stack-small,
+.stack,
+.stack-large {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack-small {
+  gap: 4px;
+}
+
+.stack {
+  gap: 16px;
+}
+
+.stack-large {
+  gap: 32px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.row-apart {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.help {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.notice {
+  padding: 14px 18px;
+  border-left: 6px solid var(--again);
+  border-radius: var(--radius-small);
+  background: var(--again-tint);
+}
+
+/* A full-size target that does not push the lines apart. */
+.notice a {
+  display: inline-block;
+  margin-block: -9px;
+  padding-block: 9px;
+}
+
+.notice-good {
+  border-color: var(--good);
+  background: var(--good-tint);
+}
+
+.notice-warm {
+  border-color: var(--amber);
+  background: var(--amber-tint);
+}
+
+.notice-danger {
+  border-color: var(--danger);
+  background: var(--danger-tint);
+}
+
+.button {
+  min-height: 48px;
+  padding: 8px 20px;
+  border: 2px solid var(--moss);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  color: var(--moss);
+  font-weight: 700;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--moss-tint);
+}
+
+.button-primary {
+  background: var(--moss);
+  color: #ffffff;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--moss-deep);
+}
+
+.button-danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.button-danger:hover:not(:disabled) {
+  background: var(--danger-tint);
+}
+
+.button:disabled {
+  border-color: var(--line);
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+/* A radio button or checkbox with its whole label as the target. */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: var(--moss);
+}
+
+.option input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--moss);
+}
+
+.option:has(:checked) {
+  border-color: var(--moss);
+  background: var(--moss-tint);
+  box-shadow: inset 0 0 0 1px var(--moss);
+}
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(20 35 28 / 60%);
+}
