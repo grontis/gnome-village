@@ -89,7 +89,7 @@ export function OptionGroup({ children, ...text }: FieldText & { children: React
   );
 }
 
-export function RadioGroup<Value extends string | number | null>({ value, options, onChange, ...text }: FieldText & {
+export function RadioGroup<Value extends string | number | boolean | null>({ value, options, onChange, ...text }: FieldText & {
   value: Value;
   options: readonly { value: Value; title: string }[];
   onChange: (value: Value) => void;

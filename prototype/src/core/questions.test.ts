@@ -25,6 +25,7 @@ const configs = fc
       items,
       distractor_pool: items,
       choices_shown: probeChoices,
+      baseline: { trials_per_item },
       probe: { trials_per_item, form_seed },
       display: { ...CONFIG.display, choices: playChoices },
     }),
@@ -50,6 +51,15 @@ describe('buildQuestions', () => {
     const questions = buildQuestions(CONFIG, 'probe', 0);
     expect(questions).toHaveLength(8);
     expect([...countBy(itemsOf(questions), CONFIG.items).values()]).toEqual([2, 2, 2, 2]);
+  });
+
+  it('gives the baseline its own length, and starts it with the same letters as the probe', () => {
+    const config = { ...CONFIG, baseline: { trials_per_item: 10 } };
+    const baseline = itemsOf(buildQuestions(config, 'baseline', 0));
+    const probe = itemsOf(buildQuestions(config, 'probe', 0));
+    expect(baseline).toHaveLength(40);
+    expect(probe).toHaveLength(8);
+    expect(baseline.slice(0, 8)).toEqual(probe);
   });
 
   it('gives play its own length and number of choices', () => {

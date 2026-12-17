@@ -36,6 +36,16 @@ describe('pickOneView', () => {
     expect(view({ config }).visualPrompt).toBe('Tap the letter A');
   });
 
+  it('writes the prompt in play when the letter is to be shown, and can still say it again', () => {
+    const { config } = sampleState({});
+    const showing = { ...config, play: { ...config.play, show_letter: true } };
+    expect(view({ config: showing })).toMatchObject({ visualPrompt: 'Tap the letter A', canReplay: true });
+    expect(view({ config: showing, session_type: 'probe' })).toMatchObject({ visualPrompt: null, canReplay: true });
+    expect(view({ config: showing, session_type: 'baseline' }).visualPrompt).toBeNull();
+    const silent = { ...showing, audio: { ...config.audio, prompts: false } };
+    expect(view({ config: silent }).canReplay).toBe(false);
+  });
+
   it('shows the hint in play at level 2 while prompting or choosing', () => {
     expect(view({ prompt_level: 2, phase: 'awaiting' }).hintIndex).toBe(1);
     expect(view({ prompt_level: 2, phase: 'prompting' }).hintIndex).toBe(1);

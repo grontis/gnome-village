@@ -40,7 +40,7 @@ function open(services: Services, overrides: Overrides = {}) {
   return userEvent.setup();
 }
 
-const tableRows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1)
+const tableRows = () => within(screen.getByRole('table', { name: 'Past sessions' })).getAllByRole('row').slice(1)
   .map((row) => within(row).getAllByRole('cell').map((cell) => cell.textContent));
 const goals = () => within(screen.getByRole('region', { name: 'Goals' })).getAllByRole('listitem')
   .map((goal) => goal.textContent);
@@ -50,9 +50,9 @@ describe('past sessions', () => {
     open(await fakeServices({ store: fakeStore(await past()) }));
     const goal = 'Uppercase letters: A, B, C, D';
     expect(tableRows()).toEqual([
-      ['S-002', 'Play', goal, '0', '0', 'None', 'Not finished', ''],
-      ['S-001', 'Probe', goal, '8', '8', '100%', 'Finished', 'Void'],
-      ['S-001', 'Baseline', goal, '2', '1', '50%', 'Stopped early', 'Void'],
+      ['S-002', 'Play', goal, '0', '0', 'None', '0.0', 'Not finished', ''],
+      ['S-001', 'Probe', goal, '8', '8', '100%', '0.0', 'Finished', 'Void'],
+      ['S-001', 'Baseline', goal, '2', '1', '50%', '0.0', 'Stopped early', 'Void'],
     ]);
     expect(screen.getAllByRole('rowheader')[0]?.textContent).toMatch(/15.*10:00/);
   });
@@ -67,6 +67,18 @@ describe('past sessions', () => {
     open(await fakeServices({ store: fakeStore(events) }));
     expect(tableRows()[1]).toContain('Finished. Does not count: not every prompt was spoken');
     expect(goals()[0]).toContain('0 of 3');
+  });
+
+  it('says the same for a baseline, which is then missing from the graph', async () => {
+    const maker = await fakeServices();
+    const events = sessionEvents(maker, {
+      type: 'baseline', at: '2026-12-13T17:00:00.000Z', answers: Array<boolean>(40).fill(true),
+    }).map((event) => (event.event_type === 'trial' && event.presentation_index === 5
+      ? { ...event, prompt_modality: 'none' as const } : event));
+    open(await fakeServices({ store: fakeStore(events) }));
+    expect(tableRows()[0]).toContain('Finished. Does not count: not every prompt was spoken');
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText(/A graph appears here .* if every prompt was spoken/)).toBeTruthy();
   });
 
   it('shows how far each student is towards each goal', async () => {
@@ -90,6 +102,33 @@ describe('past sessions', () => {
     open(await fakeServices({ store: fakeStore(await past()) }), { trials_per_item: 1 });
     expect(screen.getByText(/Changed settings are in force/)).toBeTruthy();
     expect(goals()[0]).toMatch(/Changed settings.*0 of 3/);
+  });
+});
+
+describe('the progress graph', () => {
+  it('shows only sessions that count, in order, with the goal', async () => {
+    const maker = await fakeServices();
+    const events = [
+      ...sessionEvents(maker, { type: 'baseline', at: '2026-12-10T17:00:00.000Z', answers: Array<boolean>(40).fill(false) }),
+      ...sessionEvents(maker, { type: 'baseline', at: '2026-12-11T17:00:00.000Z', answers: [true] }),
+      ...sessionEvents(maker, { type: 'probe', at: '2026-12-14T17:00:00.000Z', answers: [false, ...ALL_RIGHT.slice(1)] }),
+      ...sessionEvents(maker, { type: 'probe', at: '2026-12-15T17:00:00.000Z', answers: ALL_RIGHT }),
+    ];
+    open(await fakeServices({ store: fakeStore(events) }));
+    const graph = screen.getByRole('img', { name: /^Graph of accuracy/ });
+    expect(graph.getAttribute('aria-label'))
+      .toBe('Graph of accuracy. Baseline: 0%. Probes: 87.5%, 100%. Goal: 80%.');
+    expect([...graph.querySelectorAll('title')].map((title) => title.textContent)).toEqual([
+      expect.stringMatching(/^Baseline, .*: 0%, 0 of 40$/),
+      expect.stringMatching(/^Probe, .*: 87.5%, 7 of 8$/),
+      expect.stringMatching(/^Probe, .*: 100%, 8 of 8$/),
+    ]);
+  });
+
+  it('is announced, and not drawn, before there is anything to show', async () => {
+    open(await fakeServices());
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.getByText(/A graph appears here/)).toBeTruthy();
   });
 });
 

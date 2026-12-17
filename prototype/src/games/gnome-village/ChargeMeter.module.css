@@ -1,0 +1,28 @@
+.meter {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  padding: 5px 9px;
+  border-radius: 24px;
+  background: rgb(20 34 44 / 0.82);
+}
+
+.spark {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+/* Every spark that appears has just been earned, or just been used up. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='full'] .spark {
+    animation: spark 350ms ease-out;
+  }
+}
+
+@keyframes spark {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

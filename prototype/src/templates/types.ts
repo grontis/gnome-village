@@ -11,8 +11,10 @@ export interface PickOneView {
   choices: readonly { itemId: string; label: string }[];
   /** False while the prompt plays and while feedback shows. */
   selectable: boolean;
-  /** The prompt in writing. Only when prompt audio is off. */
+  /** The prompt in writing: in play if the settings say so, and whenever prompt audio is off. */
   visualPrompt: string | null;
+  /** Whether there is a spoken prompt to hear again. */
+  canReplay: boolean;
   /** Level 2 hint: the choice to highlight. */
   hintIndex: number | null;
   feedback: { kind: 'neutral' | 'correct' | 'incorrect'; choiceIndex: number } | null;

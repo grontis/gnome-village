@@ -58,6 +58,11 @@ export function pastSession({ student = 'S-001', type, at, answers, end = false 
 
 /** Puts sessions in the browser's log and opens the app again, as if they had been played there earlier. */
 export async function addPastSessions(page: Page, sessions: readonly PastSession[]): Promise<void> {
+  await storeEvents(page, sessions.flatMap(pastSession));
+}
+
+/** The same for events as they are, in whatever format. */
+export async function storeEvents(page: Page, stored: readonly object[]): Promise<void> {
   await page.evaluate(
     (events) =>
       new Promise<void>((resolve, reject) => {
@@ -72,7 +77,7 @@ export async function addPastSessions(page: Page, sessions: readonly PastSession
           transaction.onerror = () => reject(new Error('The past sessions could not be stored.'));
         };
       }),
-    sessions.flatMap(pastSession),
+    stored,
   );
   await page.reload();
 }

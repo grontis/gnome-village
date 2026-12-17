@@ -12,6 +12,7 @@ const baseView: PickOneView = {
   choices: ['C', 'A', 'B'].map((letter) => ({ itemId: letter, label: letter })),
   selectable: true,
   visualPrompt: null,
+  canReplay: true,
   hintIndex: null,
   feedback: null,
 };
@@ -137,8 +138,14 @@ describe('feedback, hint and written prompt', () => {
     expect(choice(1).hasAttribute('aria-describedby')).toBe(false);
   });
 
-  it('writes the prompt and drops the replay button when the prompt is visual', () => {
+  it('keeps the replay button when the prompt is both written and spoken', () => {
     render(<PickOne {...propsWith({ visualPrompt: 'Tap the letter A' })} />);
+    expect(screen.getByText('Tap the letter A')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hear it again' })).toBeTruthy();
+  });
+
+  it('writes the prompt and drops the replay button when the prompt is visual', () => {
+    render(<PickOne {...propsWith({ visualPrompt: 'Tap the letter A', canReplay: false })} />);
     const describedBy = group().getAttribute('aria-describedby');
     expect(document.getElementById(describedBy ?? '')?.textContent).toBe('Tap the letter A');
     expect(screen.queryByRole('button', { name: 'Hear it again' })).toBeNull();

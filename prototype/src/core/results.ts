@@ -8,6 +8,7 @@ interface SessionLog {
   started: SessionStartedEvent;
   /** In the order they were given. */
   trials: TrialEvent[];
+  active_ms: number;
   status: SessionSummary['status'];
   void_reason: SessionSummary['void_reason'];
 }
@@ -39,26 +40,32 @@ export function playProgress(
   return progress;
 }
 
-/** Whether the goal is met under the given configuration. */
+/**
+ * Whether the goal is met under the given configuration. Sessions count when they ran the same test,
+ * whatever else was set differently, so the "custom-" mark on a session plays no part here.
+ */
 export function goalStatus(
   events: readonly LogEvent[],
-  who: { student_code: string; goal_id: string; config: ResolvedConfig; config_version: string },
+  who: { student_code: string; goal_id: string; config: ResolvedConfig },
 ): GoalStatus {
   const { accuracy: accuracy_needed, consecutive_probes: needed } = who.config.mastery;
-  const probes = summarizeSessions(events).filter(
+  const comparable = summarizeSessions(events).filter(
     (session) =>
-      session.session_type === 'probe' &&
       session.student_code === who.student_code &&
       session.goal_id === who.goal_id &&
       session.status === 'completed' &&
       session.void_reason === null &&
       session.all_audio &&
-      (!isCustom(session.config_version) || isCustom(who.config_version)) &&
-      hasSameForm(session.config, who.config),
+      asksTheSame(session.config, who.config),
+  );
+  const baselines = comparable.filter((session) => session.session_type === 'baseline');
+  const probes = comparable.filter(
+    ({ session_type, config }) =>
+      session_type === 'probe' && config.probe.trials_per_item === who.config.probe.trials_per_item,
   );
   const lastMiss = probes.findLastIndex((probe) => (probe.accuracy ?? 0) < accuracy_needed);
   const streak = probes.length - 1 - lastMiss;
-  return { met: streak >= needed, streak, needed, accuracy_needed, probes };
+  return { met: streak >= needed, streak, needed, accuracy_needed, probes, baselines };
 }
 
 /** Sessions with no session_ended event, newest first. */
@@ -90,13 +97,35 @@ function readSession(events: readonly LogEvent[]): SessionLog[] {
     {
       started,
       trials: log.filter((event) => event.event_type === 'trial'),
+      active_ms: activeMs(log),
       status: log.find((event) => event.event_type === 'session_ended')?.reason ?? 'open',
       void_reason: log.find((event) => event.event_type === 'session_voided')?.reason ?? null,
     },
   ];
 }
 
-function summarize({ started, trials, status, void_reason }: SessionLog): SessionSummary {
+/**
+ * Adds up the time that led to an answer or a pause. Anything else may have been spent away: an
+ * interrupted session can be continued or stopped days later.
+ */
+function activeMs(log: readonly LogEvent[]): number {
+  let total = 0;
+  for (const [index, event] of log.entries()) {
+    const before = log[index - 1];
+    const wasActive = event.event_type === 'trial' || event.event_type === 'session_paused';
+    if (!before || before.event_type === 'session_paused' || !wasActive) continue;
+    // A device clock can be set back during a session.
+    total += Math.max(0, msOf(event) - msOf(before));
+  }
+  return total;
+}
+
+function msOf({ timestamp }: LogEvent): number {
+  // eslint-disable-next-line no-restricted-globals -- Date.parse only reads the text. It is not a clock.
+  return Date.parse(timestamp);
+}
+
+function summarize({ started, trials, active_ms, status, void_reason }: SessionLog): SessionSummary {
   const questions_answered = new Set(trials.map((trial) => trial.presentation_index)).size;
   const correct = trials.filter(isUnaidedCorrect).length;
   return {
@@ -114,21 +143,17 @@ function summarize({ started, trials, status, void_reason }: SessionLog): Sessio
     accuracy: questions_answered === 0 ? null : correct / questions_answered,
     status,
     void_reason,
+    active_ms,
     all_audio: trials.length > 0 && trials.every((trial) => trial.prompt_modality === 'audio'),
   };
 }
 
-function isCustom(configVersion: string): boolean {
-  return configVersion.startsWith('custom-');
-}
-
-/** Whether both give the same probe. Order counts, because the order of the letters changes the form. */
-function hasSameForm(a: ResolvedConfig, b: ResolvedConfig): boolean {
+/** Whether both ask for the same letters in the same way. Order counts, because it changes the form. */
+function asksTheSame(a: ResolvedConfig, b: ResolvedConfig): boolean {
   return (
     isSameList(a.items, b.items) &&
     isSameList(a.distractor_pool, b.distractor_pool) &&
     a.choices_shown === b.choices_shown &&
-    a.probe.trials_per_item === b.probe.trials_per_item &&
     a.probe.form_seed === b.probe.form_seed
   );
 }

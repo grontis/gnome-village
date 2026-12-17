@@ -98,7 +98,7 @@ async function checkSession(page: Page, name: string): Promise<void> {
 }
 
 const PAST_PROBES = [
-  { type: 'baseline', at: '2026-12-01T16:00:00.000Z', answers: [true, false, false, true, false, false, true, false] },
+  { type: 'baseline', at: '2026-12-01T16:00:00.000Z', answers: Array.from({ length: 40 }, (_, index) => index % 3 === 0) },
   { type: 'probe', at: '2026-12-08T16:00:00.000Z', answers: [true, true, true, true, false, true, true, true] },
   { type: 'probe', at: '2026-12-09T16:00:00.000Z', answers: [true, true, true, true, true, true, true, true] },
   { type: 'probe', at: '2026-12-10T16:00:00.000Z', answers: [true, true, true, true, true, true, false, true] },
@@ -145,6 +145,8 @@ test('start, settings and sessions, with a history', async ({ page }) => {
   await page.getByRole('link', { name: 'Sessions' }).click();
   await expect(page.getByText('Goal met')).toBeVisible();
   await checkScreen(page, 'sessions');
+  await page.getByText('Show as a table').click();
+  await checkScreen(page, 'sessions-graph-table');
 
   await page.getByRole('button', { name: /^Void S-001, Probe/ }).first().click();
   await checkScreen(page, 'dialog-void', { fullPage: false });
@@ -154,6 +156,25 @@ test('start, settings and sessions, with a history', async ({ page }) => {
   await checkScreen(page, 'sessions-voided');
   await page.getByRole('button', { name: 'Delete all data' }).click();
   await checkScreen(page, 'dialog-delete', { fullPage: false });
+});
+
+test('the graph of a baseline alone, and of many probes', async ({ page }) => {
+  await page.goto('/');
+  const [baseline] = PAST_PROBES;
+  await addPastSessions(page, [{ ...baseline, end: true }]);
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  await expect(page.getByRole('img', { name: /Probes: none yet/ })).toBeVisible();
+  await checkScreen(page, 'sessions-baseline-only');
+
+  await page.getByRole('link', { name: 'Start' }).click();
+  await addPastSessions(page, Array.from({ length: 20 }, (_, week) => ({
+    type: 'probe' as const,
+    at: new Date(Date.UTC(2026, 11, 8 + 7 * week, 16)).toISOString(),
+    answers: Array.from({ length: 8 }, (_unused, index) => index < 3 + (week * 5) / 19),
+    end: true,
+  })));
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  await checkScreen(page, 'sessions-20-probes');
 });
 
 test('the start screen with changed settings', async ({ page }) => {
@@ -217,6 +238,15 @@ test('play in the gnome village, from the first prompt to the end', async ({ pag
     const question = await session.question();
     if (index === 3) await checkSession(page, 'play-7-lanterns-lit');
     await session.choices.nth(question.right).click();
+    if (index === 1) {
+      await page.waitForTimeout(450);
+      await savePicture(page, 'play-move', LANDSCAPE, false);
+      await page.setViewportSize(SMALL);
+      await savePicture(page, 'play-move', SMALL, false);
+      await page.setViewportSize(PORTRAIT);
+      await savePicture(page, 'play-move', PORTRAIT, false);
+      await page.setViewportSize(LANDSCAPE);
+    }
   }
   await expect(page.getByText(/3 of 4 lanterns lit/)).toBeAttached();
   await checkSession(page, 'play-8-last-answer');
@@ -386,6 +416,19 @@ test('the progress bar still fills up with a contrast theme', async ({ page }) =
   const [track, fill] = await page.getByRole('progressbar').evaluate((bar) =>
     [bar, bar.firstElementChild!].map((element) => getComputedStyle(element).backgroundColor));
   expect(fill).not.toBe(track);
+});
+
+test('every word on the graph can be read with a contrast theme', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+  await page.goto('/');
+  await addPastSessions(page, PAST_PROBES.map((probe) => ({ ...probe, end: true })));
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  const graph = page.getByRole('img', { name: /^Graph/ });
+  await expect(graph).toBeVisible();
+  await graph.screenshot({ path: 'test-results/screens/graph-contrast-theme.png' });
+  const fills = await graph.locator('text').evaluateAll((texts) => texts.map((text) => getComputedStyle(text).fill));
+  const textColor = await page.locator('body').evaluate((body) => getComputedStyle(body).color);
+  expect(new Set(fills)).toEqual(new Set([textColor]));
 });
 
 test('a mistake in a content file names the file and the field', async ({ page }) => {

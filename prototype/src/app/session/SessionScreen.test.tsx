@@ -159,6 +159,21 @@ describe('running', () => {
 });
 
 describe('paused', () => {
+  it('when the page is hidden, and stays so when it is shown again', async () => {
+    const { controller } = await setUp();
+    const show = (state: DocumentVisibilityState) => act(async () => {
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await show('visible');
+    expect(controller.getSnapshot().state.paused).toBe(false);
+    await show('hidden');
+    await show('visible');
+    vi.restoreAllMocks();
+    expect(controller.getSnapshot().state.paused).toBe(true);
+    expect(heading().textContent).toBe('Paused');
+  });
+
   it.each(['button', 'Escape'])('by %s, hides the question and takes focus', async (how) => {
     const { user } = await setUp();
     if (how === 'button') await user.click(button('Pause'));

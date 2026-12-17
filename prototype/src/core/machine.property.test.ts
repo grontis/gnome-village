@@ -19,6 +19,7 @@ const configs: fc.Arbitrary<ResolvedConfig> = fc
       hint_1_after: hint,
       hint_2_after: hint,
       light_after: fc.integer({ min: 1, max: 3 }),
+      show_letter: fc.boolean(),
     }),
     prompts: fc.boolean(),
   })
@@ -27,6 +28,7 @@ const configs: fc.Arbitrary<ResolvedConfig> = fc
     items,
     distractor_pool: items,
     choices_shown: probeChoices,
+    baseline: { trials_per_item },
     probe: { trials_per_item, form_seed: 7 },
     play,
     display: { ...CONFIG.display, choices: playChoices },

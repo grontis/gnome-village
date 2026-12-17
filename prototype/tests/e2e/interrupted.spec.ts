@@ -1,5 +1,6 @@
 import { buildQuestions, type LogEvent } from '@/core';
 import { SessionView, startSession } from './support/app';
+import { pastSession, storeEvents } from './support/past';
 import { expectOneWholeSession, readLog, trialsOf } from './support/log';
 import { expect, test } from './support/test';
 
@@ -73,6 +74,27 @@ test('an answer given just before a reload is not lost or asked again', async ({
   expect(await session.choices.allInnerTexts()).toEqual([...questionsOf(await readLog(page))[1]!.choices]);
 });
 
+test('a baseline interrupted before the app was updated carries on with its own length', async ({ page }) => {
+  await page.goto('/');
+  // In version 1 a baseline asked the same questions as a probe, and the log had neither of the two
+  // settings that are taken out here.
+  const events = pastSession({ type: 'probe', at: '2026-12-01T16:00:00.000Z', answers: [true, true] })
+    .map((event) => ({ ...structuredClone(event), schema_version: 1, session_type: 'baseline' }));
+  for (const event of events) {
+    if (event.event_type !== 'session_started') continue;
+    Reflect.deleteProperty(event.config, 'baseline');
+    Reflect.deleteProperty(event.config.play, 'show_letter');
+  }
+  await storeEvents(page, events);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const session = new SessionView(page);
+  await session.answerAll(6, ({ right }) => session.choices.nth(right).click());
+  await expect(session.finished).toBeVisible();
+  await page.getByRole('button', { name: 'Back to start' }).click();
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  await expect(page.getByRole('img', { name: /Baseline: 100%/ })).toBeVisible();
+});
+
 test('an interrupted session can be stopped instead', async ({ page }) => {
   await page.goto('/');
   await startSession(page);
@@ -86,6 +108,18 @@ test('an interrupted session can be stopped instead', async ({ page }) => {
   await expect(page.getByText(/^Stopped: S-001, Play, /)).toBeFocused();
   await expect(page.getByRole('heading', { name: 'A session was not finished' })).toBeHidden();
   expect((await readLog(page)).at(-1)).toMatchObject({ event_type: 'session_ended', reason: 'stopped' });
+});
+
+test('hiding the page pauses the session', async ({ page }) => {
+  await page.goto('/');
+  await startSession(page, { type: 'probe' });
+  await new SessionView(page).question();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await expect.poll(async () => (await readLog(page)).at(-1)?.event_type).toBe('session_paused');
 });
 
 test('pausing hides the question, and ending asks first', async ({ page }) => {

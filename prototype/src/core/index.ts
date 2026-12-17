@@ -4,5 +4,6 @@ export type * from './types';
 export { parseContent } from './content';
 export { resolveConfig, hashConfig, checkOverrides, withoutSpeech } from './config';
 export { buildQuestions } from './questions';
-export { startSession, step, restoreSession, voidSession } from './machine';
+export { startSession, step, restoreSession, voidSession, showsLetter } from './machine';
+export { upgradeEvents } from './upgrade';
 export { summarizeSessions, playProgress, goalStatus, openSessionIds } from './results';

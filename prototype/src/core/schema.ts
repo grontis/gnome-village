@@ -10,7 +10,12 @@ import { z } from 'zod';
 // forbids. This has to run before the first schema is made.
 z.config({ jitless: true });
 
-export const SCHEMA_VERSION = 1;
+/**
+ * 1: the first format.
+ * 2: a session's settings gained baseline.trials_per_item and play.show_letter, and prompt_modality
+ *    gained "both". upgrade.ts reads version 1.
+ */
+export const SCHEMA_VERSION = 2;
 
 // ---------------------------------------------------------------- settings
 
@@ -19,6 +24,10 @@ export const gameIdSchema = z.enum(['gnome-village', 'plain']);
 /** A number of wrong answers, or null for "off". */
 const hintAfterSchema = z.int().min(1).max(5).nullable();
 
+/** Only the length. The baseline shares the probe's form_seed and number of choices. */
+export const baselineSettingsSchema = z.strictObject({
+  trials_per_item: z.int().min(1).max(10),
+});
 export const probeSettingsSchema = z.strictObject({
   trials_per_item: z.int().min(1).max(5),
   form_seed: z.int().min(0).max(0xffffffff),
@@ -32,6 +41,8 @@ export const playSettingsSchema = z.strictObject({
   hint_1_after: hintAfterSchema,
   hint_2_after: hintAfterSchema,
   light_after: z.int().min(1).max(10),
+  /** Shows the letter as well as saying it. Play only: in a probe it would turn recognition into matching. */
+  show_letter: z.boolean(),
 });
 export const feedbackSettingsSchema = z.strictObject({
   advance: z.enum(['auto', 'tap']),
@@ -67,6 +78,7 @@ export const studentCodeSchema = z.string().regex(/^S-\d{3}$/, 'must be "S-" and
 /** content/defaults.json: a value for every setting that a goal or profile may leave out. */
 export const defaultsSchema = z.strictObject({
   choices_shown: choiceCountSchema,
+  baseline: baselineSettingsSchema,
   probe: probeSettingsSchema,
   mastery: masterySettingsSchema,
   play: playSettingsSchema,
@@ -102,6 +114,7 @@ export const goalSchema = z.strictObject({
   /** Where wrong choices come from. null means the goal's own items. */
   distractor_pool: uniqueItems.nullable(),
   choices_shown: choiceCountSchema.optional(),
+  baseline: baselineSettingsSchema.partial().optional(),
   probe: probeSettingsSchema.partial().optional(),
   mastery: masterySettingsSchema.partial().optional(),
   play: playSettingsSchema.partial().optional(),
@@ -135,11 +148,13 @@ export const overridesSchema = z.strictObject({
   items: uniqueItems.optional(),
   /** One control: sets both choices_shown and display.choices. */
   choices: choiceCountSchema.optional(),
+  baseline_trials_per_item: baselineSettingsSchema.shape.trials_per_item.optional(),
   trials_per_item: probeSettingsSchema.shape.trials_per_item.optional(),
   questions_per_session: playSettingsSchema.shape.questions_per_session.optional(),
   hint_1_after: hintAfterSchema.optional(),
   hint_2_after: hintAfterSchema.optional(),
   light_after: playSettingsSchema.shape.light_after.optional(),
+  show_letter: playSettingsSchema.shape.show_letter.optional(),
   pause_ms: feedbackSettingsSchema.shape.pause_ms.optional(),
   target_size: displaySettingsSchema.shape.target_size.optional(),
   game: gameIdSchema.optional(),
@@ -155,6 +170,7 @@ export const resolvedConfigSchema = z.strictObject({
   distractor_pool: uniqueItems,
   /** Choices in baseline and probe. */
   choices_shown: choiceCountSchema,
+  baseline: baselineSettingsSchema,
   probe: probeSettingsSchema,
   mastery: masterySettingsSchema,
   play: playSettingsSchema,
@@ -213,8 +229,11 @@ export const trialSchema = z.strictObject({
   retry_count: countSchema,
   replay_count: countSchema,
   response_ms: countSchema,
-  /** How the question reached the student. "none": a spoken prompt was due and could not be played. */
-  prompt_modality: z.enum(['audio', 'visual', 'none']),
+  /**
+   * How the question reached the student. "both": the letter was shown and heard.
+   * "none": a spoken prompt was due and could not be played.
+   */
+  prompt_modality: z.enum(['audio', 'visual', 'both', 'none']),
   input_modality: modalitySchema,
 });
 export const sessionPausedSchema = z.strictObject({ ...eventBase, event_type: z.literal('session_paused') });

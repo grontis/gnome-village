@@ -32,7 +32,7 @@ describe('starting a session', () => {
       expect.objectContaining({
         event_type: 'session_started',
         seq: 0,
-        schema_version: 1,
+        schema_version: 2,
         student_code: 'S-001',
         session_type: 'play',
         goal_id: 'g-001',
@@ -140,6 +140,22 @@ describe('a response', () => {
     const run = new Runner('probe', { ...CONFIG, audio: { ...CONFIG.audio, prompts: false } });
     run.answer(true);
     expect(run.lastTrial.prompt_modality).toBe('visual');
+  });
+
+  it('is marked "both" in play when the letter was shown and heard', () => {
+    const config = withPlay({ show_letter: true });
+    const run = new Runner('play', config);
+    run.answer(true);
+    run.send('advance');
+    run.answer(true, { heard: false });
+    expect(run.trials.map((trial) => trial.prompt_modality)).toEqual(['both', 'visual']);
+    expect(logEventSchema.safeParse(run.trials[0]).error).toBeUndefined();
+
+    for (const type of ['baseline', 'probe'] as const) {
+      const test = new Runner(type, config);
+      test.answer(true);
+      expect(test.lastTrial.prompt_modality).toBe('audio');
+    }
   });
 
   describe('to a prompt that could not be played', () => {

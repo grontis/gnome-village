@@ -26,6 +26,11 @@ const TARGET_SIZES = [
   { value: 'large', title: 'Large' },
 ] as const;
 
+const PROMPTS = [
+  { value: true, title: 'Show it and say it' },
+  { value: false, title: 'Only say it' },
+] as const;
+
 const GAMES = Object.values(games).map(({ id, title }) => ({ value: id, title }));
 
 function choiceOptions(base: ResolvedConfig): { value: ChoiceCount | null; title: string }[] {
@@ -49,6 +54,8 @@ function inWords(field: Field, values: FormValues, skill: Skill, base: ResolvedC
       return titleOf(choiceOptions(base));
     case 'target_size':
       return titleOf(TARGET_SIZES);
+    case 'show_letter':
+      return titleOf(PROMPTS);
     case 'game':
       return titleOf(GAMES);
     default:
@@ -126,6 +133,12 @@ export function SettingsPanel({ skill, base, overrides, speech, onSave, onClose 
     />
   );
 
+  /** What a number per letter adds up to, as in "That is 40 questions for 4 letters." */
+  function totalFor(field: 'baseline_trials_per_item' | 'trials_per_item'): string {
+    const total = values.items.length * Number(values[field]);
+    return Number.isInteger(total) ? `That is ${total} questions for ${values.items.length} letters.` : '';
+  }
+
   return (
     <div className="stack-large">
       <div className="stack">
@@ -171,12 +184,23 @@ export function SettingsPanel({ skill, base, overrides, speech, onSave, onClose 
           <h2 id="length-title">How long</h2>
           <div className={styles.pair}>
             {numberInput('questions_per_session', 'Questions in a play session', 'How many questions to ask.')}
-            {numberInput('trials_per_item', 'Times to ask each letter in a probe', 'Baseline uses the same number.')}
+          </div>
+          <div className={styles.pair}>
+            {numberInput('baseline_trials_per_item', 'Times to ask each letter in the baseline', totalFor('baseline_trials_per_item'))}
+            {numberInput('trials_per_item', 'Times to ask each letter in a probe', totalFor('trials_per_item'))}
           </div>
         </section>
 
         <section className={`card stack ${styles.section}`} aria-labelledby="help-title">
-          <h2 id="help-title">Hints and lanterns in play</h2>
+          <h2 id="help-title">Help and lanterns in play</h2>
+          <RadioGroup
+            label="The letter to find"
+            help="Showing it is easier, because the student can match shapes. Baseline and probe only say it."
+            value={values.show_letter}
+            options={PROMPTS}
+            onChange={(value) => set('show_letter', value)}
+            {...textFor('show_letter')}
+          />
           <div className={styles.pair}>
             <HintSelect
               id="hint_1_after"

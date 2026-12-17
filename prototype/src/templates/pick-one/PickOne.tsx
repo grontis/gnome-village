@@ -9,7 +9,7 @@ type Mark = FeedbackKind | 'hint' | null;
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
 
 export function PickOne({ view, bindings, text, targetSize, reducedMotion, showNext }: PickOneProps) {
-  const { questionKey, choices, selectable, visualPrompt, feedback } = view;
+  const { questionKey, choices, selectable, visualPrompt, canReplay, feedback } = view;
   const promptId = useId();
   const hintId = useId();
   const groupRef = useRef<HTMLDivElement>(null);
@@ -75,7 +75,7 @@ export function PickOne({ view, bindings, text, targetSize, reducedMotion, showN
       )}
 
       <div className={styles.controls}>
-        {visualPrompt === null && (
+        {canReplay && (
           <button
             type="button"
             className={cx(styles.control, styles.replay)}

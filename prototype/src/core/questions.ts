@@ -14,6 +14,11 @@ export function hasEnoughDistractors(
   );
 }
 
+function questionCount(config: ResolvedConfig, type: SessionType): number {
+  if (type === 'play') return config.play.questions_per_session;
+  return config.items.length * config[type].trials_per_item;
+}
+
 /** The same configuration, session type and seed always give the same list. */
 export function buildQuestions(config: ResolvedConfig, type: SessionType, seed: number): Question[] {
   const isPlay = type === 'play';
@@ -23,9 +28,7 @@ export function buildQuestions(config: ResolvedConfig, type: SessionType, seed: 
   }
 
   const random = createRandom(isPlay ? seed : config.probe.form_seed);
-  const total = isPlay
-    ? config.play.questions_per_session
-    : config.items.length * config.probe.trials_per_item;
+  const total = questionCount(config, type);
   const order = itemOrder(config.items, total, random);
   const positions = balancedPositions(total, choiceCount, random);
   const drawDistractors = distractorDrawer(config.distractor_pool, choiceCount - 1, random);

@@ -58,8 +58,46 @@ describe('GnomeVillage', () => {
     expect(resting).toContain('gnome.resting');
     rerender(<GnomeVillage {...propsWith(withFeedback('incorrect'))} />);
     expect(artNames(container)).toEqual(resting);
-    rerender(<GnomeVillage {...propsWith(withFeedback('correct'))} />);
+    rerender(<GnomeVillage {...propsWith({ ...withFeedback('correct'), done: 3 })} />);
     expect(artNames(container)).toContain('gnome.happy');
+  });
+
+  it('collects a spark for each finished question', () => {
+    const sparks = (done: number) => {
+      cleanup();
+      return artNames(render(<GnomeVillage {...propsWith({ done })} />).container)
+        .filter((name) => name?.startsWith('spark'));
+    };
+    expect(sparks(0)).toEqual(['spark.empty', 'spark.empty']);
+    expect(sparks(1)).toEqual(['spark.full', 'spark.empty']);
+    expect(sparks(3)).toEqual(['spark.full', 'spark.empty', 'spark.empty']);
+    expect(screen.getByText('The hero has 1 of 3 sparks, and has made 1 of 3 moves.')).toBeTruthy();
+  });
+
+  it('makes a move when the charge is full, and keeps the sparks until it is over', () => {
+    const { container, rerender } = render(<GnomeVillage {...propsWith({ ...withFeedback('correct'), done: 1 })} />);
+    expect(artNames(container)).not.toContain('gnome.casting');
+    // The answer also lit a lantern, which is then the last signal.
+    const lastSignal = { id: 5, signal: { type: 'item_lit', itemId: 'A' } } as const;
+    rerender(<GnomeVillage {...propsWith({ ...withFeedback('correct'), done: 2, lastSignal })} />);
+    expect(artNames(container)).toEqual(expect.arrayContaining(['gnome.casting', 'beam', 'creature.pushed']));
+    expect(artNames(container).filter((name) => name?.startsWith('spark'))).toEqual(['spark.full', 'spark.full']);
+    rerender(<GnomeVillage {...propsWith({ done: 2 })} />);
+    expect(artNames(container)).toEqual(expect.arrayContaining(['gnome.resting', 'creature.sleepy']));
+    expect(artNames(container)).not.toContain('beam');
+  });
+
+  it('makes no move for a wrong answer straight after one', () => {
+    const { container } = render(<GnomeVillage {...propsWith({ ...withFeedback('incorrect'), done: 2 })} />);
+    expect(artNames(container)).not.toContain('gnome.casting');
+  });
+
+  it('lights the house only when the last question is finished', () => {
+    const { container, rerender } = render(<GnomeVillage {...propsWith({ done: 7 })} />);
+    expect(artNames(container)).not.toContain('house.lit');
+    rerender(<GnomeVillage {...propsWith({ ...withFeedback('correct'), done: 8 })} />);
+    expect(artNames(container)).toEqual(expect.arrayContaining(['house.lit', 'gnome.casting']));
+    expect(screen.getByText('The hero has cleared the fog from the village.')).toBeTruthy();
   });
 
   it('adds one flare when a lantern is lit, and none after a reload', () => {

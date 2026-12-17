@@ -22,7 +22,7 @@ const STATUS: Record<SessionSummary['status'], string> = {
 
 export function describeStatus({ status, void_reason, session_type, all_audio }: SessionSummary): string {
   if (void_reason) return VOID_REASONS[void_reason].status;
-  if (status === 'completed' && session_type === 'probe' && !all_audio) {
+  if (status === 'completed' && session_type !== 'play' && !all_audio) {
     return 'Finished. Does not count: not every prompt was spoken';
   }
   return STATUS[status];
@@ -32,6 +32,18 @@ export function describeStatus({ status, void_reason, session_type, all_audio }:
 export function describeGoal(skill: Skill | undefined, items: readonly string[]): string {
   const letters = items.map((id) => skill?.items.find((item) => item.item_id === id)?.label ?? id);
   return `${skill?.name ?? 'Letters'}: ${letters.join(', ')}`;
+}
+
+/** For example "1.6". */
+export function minutes(ms: number): string {
+  return (ms / 60_000).toFixed(1);
+}
+
+const monthDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+/** For example "Dec 16". */
+export function localDay(utc: string, utcOffsetMinutes: number): string {
+  return monthDay.format(new Date(Date.parse(utc) + utcOffsetMinutes * 60_000));
 }
 
 const dateTime = new Intl.DateTimeFormat(undefined, {

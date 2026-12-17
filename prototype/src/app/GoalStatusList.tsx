@@ -1,5 +1,6 @@
 import { goalStatus, type GoalStatus, type LogEvent, type Overrides } from '@/core';
 import styles from './GoalStatusList.module.css';
+import { ProgressGraph } from './ProgressGraph';
 import { findSkill, resolveFor, type Services } from './services';
 import { describeGoal, percent } from './words';
 
@@ -23,7 +24,7 @@ export function GoalStatusList({ services, events, overrides }: {
         config: resolved.config,
         goal: content.goals.find((goal) => goal.goal_id === goal_id),
         changed: resolved.config_version.startsWith('custom-'),
-        status: goalStatus(events, { student_code, goal_id, ...resolved }),
+        status: goalStatus(events, { student_code, goal_id, config: resolved.config }),
       };
     }),
   );
@@ -33,8 +34,14 @@ export function GoalStatusList({ services, events, overrides }: {
       <h2 id="goals-title">Goals</h2>
       {rows.some((row) => row.changed) && (
         <p className="notice">
-          Changed settings are in force. Goals are judged by these settings, so only probes with the same
-          letters, choices and length count. Reset the settings to count only real probes.
+          Changed settings are in force, and goals are judged by them. Only probes with the same letters,
+          number of choices and length count. Other changes make no difference here.
+        </p>
+      )}
+      {rows.every(({ status }) => status.baselines.length + status.probes.length === 0) && (
+        <p className="help">
+          A graph appears here for each goal after its first finished baseline or probe, if every prompt was
+          spoken.
         </p>
       )}
       <ul className={`plain-list ${styles.list}`}>
@@ -53,9 +60,10 @@ export function GoalStatusList({ services, events, overrides }: {
               )}
               <p>{describe(status)}</p>
               {!config.audio.prompts && (
-                <p className="help">Prompts are in writing, so new probes do not count.</p>
+                <p className="help">Prompts are in writing, so new baselines and probes do not count.</p>
               )}
             </div>
+            <ProgressGraph status={status} />
           </li>
         ))}
       </ul>

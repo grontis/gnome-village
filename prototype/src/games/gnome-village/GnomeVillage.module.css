@@ -9,6 +9,13 @@
 /* ------------------------------------------------------------------------------ scene */
 
 .scene {
+  --hero-left: max(10px, 7vw - 60px);
+  --hero-bottom: 16px;
+  --hero-height: clamp(170px, 30vh, 270px);
+  --house-right: max(2px, 8vw - 80px);
+  --house-bottom: 40px;
+  --house-height: clamp(180px, 34vh, 320px);
+
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -40,7 +47,7 @@
   opacity: var(--warmth);
 }
 
-/* Fog lifts as questions are finished: it fades and drifts apart. A little always stays. */
+/* Fog lifts with every move the hero makes: it fades and drifts apart. A little always stays. */
 .farFog {
   top: 18%;
   height: 72%;
@@ -84,9 +91,9 @@
 
 .gnome {
   position: absolute;
-  bottom: 16px;
-  left: max(10px, 7vw - 60px);
-  height: clamp(170px, 30vh, 270px);
+  bottom: var(--hero-bottom);
+  left: var(--hero-left);
+  height: var(--hero-height);
 }
 
 .gnomeArt {
@@ -96,9 +103,46 @@
 
 .largeHouse {
   position: absolute;
-  right: max(2px, 8vw - 80px);
-  bottom: 40px;
-  height: clamp(180px, 34vh, 320px);
+  right: var(--house-right);
+  bottom: var(--house-bottom);
+  height: var(--house-height);
+}
+
+.meter {
+  position: absolute;
+  bottom: calc(var(--hero-bottom) + var(--hero-height) + 6px);
+  left: var(--hero-left);
+}
+
+/* Sits on the roof of the large house. Each move leaves it smaller, and after the last it drifts off. */
+.creature {
+  position: absolute;
+  right: var(--house-right);
+  bottom: calc(var(--house-bottom) + var(--house-height) * 0.38);
+  width: calc(var(--house-height) * 0.94);
+  transform: scale(calc(1.06 - 0.5 * var(--cleared)));
+  transform-origin: 50% 70%;
+}
+
+.creatureArt {
+  display: block;
+  width: 100%;
+}
+
+.gone {
+  opacity: 0;
+  transform: translate(12%, -45%) scale(0.5);
+}
+
+/* From the lantern on the hero's staff to the creature, behind the choices. */
+.beam {
+  position: absolute;
+  right: calc(var(--house-right) + var(--house-height) * 0.5);
+  bottom: calc(var(--hero-bottom) + var(--hero-height) * 0.84 - var(--house-height) * 0.22);
+  left: calc(var(--hero-left) + var(--hero-height) * 0.69);
+  width: calc(100% - var(--hero-left) - var(--hero-height) * 0.69 - var(--house-right) - var(--house-height) * 0.5);
+  height: calc(var(--house-height) * 0.44);
+  object-fit: fill;
 }
 
 .smallHouse {
@@ -140,13 +184,10 @@
     transform: translateX(62%) scaleX(-1);
   }
 
-  .gnome {
-    height: min(34vw, 215px);
-  }
-
-  .largeHouse {
-    bottom: 24px;
-    height: min(34vw, 210px);
+  .scene {
+    --hero-height: min(34vw, 215px);
+    --house-bottom: 24px;
+    --house-height: min(34vw, 210px);
   }
 
   .activity {
@@ -172,6 +213,18 @@
   [data-motion='full'] .cheering {
     animation: hop 700ms ease-out;
   }
+
+  /* A move is over within 1.2 seconds, inside the pause after an answer. */
+  [data-motion='full'] .creature {
+    transition:
+      opacity 700ms ease-out 500ms,
+      transform 900ms ease-out 250ms;
+  }
+
+  [data-motion='full'] .beam {
+    transform-origin: 0 50%;
+    animation: beam 1.2s ease-out both;
+  }
 }
 
 @keyframes hop {
@@ -185,5 +238,23 @@
 
   78% {
     transform: translateY(-3%);
+  }
+}
+
+@keyframes beam {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  25%,
+  65% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
   }
 }

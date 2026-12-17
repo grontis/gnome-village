@@ -169,6 +169,11 @@ export interface SessionSummary {
   accuracy: number | null;
   status: 'completed' | 'stopped' | 'open';
   void_reason: VoidReason | null;
+  /**
+   * Time spent on questions. Left out: pauses, time with the app closed, and the moment between the
+   * last answer and the end.
+   */
+  active_ms: number;
   /** True when every trial was prompted by audio. False when there are no trials. */
   all_audio: boolean;
 }
@@ -182,4 +187,6 @@ export interface GoalStatus {
   accuracy_needed: number;
   /** The probes that count, oldest first. */
   probes: SessionSummary[];
+  /** The baselines they can be compared with, oldest first. They may be longer or shorter than a probe. */
+  baselines: SessionSummary[];
 }

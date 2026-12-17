@@ -47,6 +47,22 @@ test('changed settings show up in the next session, and a reset takes them back'
   expect((await readLog(page)).at(-1)?.config_version).toMatch(/^cfg-/);
 });
 
+test('a baseline shortened for the day still counts after a reset', async ({ page }) => {
+  await page.goto('/#/settings');
+  await page.getByLabel('Times to ask each letter in the baseline').fill('1');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('link', { name: 'Start' }).click();
+  await startSession(page, { type: 'baseline' });
+  const session = new SessionView(page);
+  await session.answerAll(4, ({ right }) => session.choices.nth(right).click());
+  await expect(session.finished).toBeVisible();
+  await page.getByRole('button', { name: 'Back to start' }).click();
+  await page.getByRole('link', { name: 'See the settings' }).click();
+  await page.getByRole('button', { name: 'Reset to defaults' }).click();
+  await page.getByRole('link', { name: 'Sessions' }).click();
+  await expect(page.getByRole('img', { name: /Baseline: 100%/ })).toBeVisible();
+});
+
 test('the panel refuses fewer letters than choices', async ({ page }) => {
   await page.goto('/#/settings');
   const letters = page.getByRole('group', { name: 'Letters' });
@@ -116,6 +132,7 @@ test('both CSV files hold what is in the log', async ({ page }) => {
     Voided: 'no',
     'Configuration version': log[0]?.config_version,
   });
+  expect(Number(sessions[0]?.['Active minutes'])).toBeCloseTo((summarizeSessions(log)[0]?.active_ms ?? 0) / 60_000, 1);
   expect(sessions[0]?.Date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(sessions[1]).toMatchObject({ 'Student code': 'S-003', Completed: 'no', 'Questions answered': '1' });
   expect(summarizeSessions(log).map((summary) => summary.session_id)).toEqual(sessions.map((row) => row['Session ID']));

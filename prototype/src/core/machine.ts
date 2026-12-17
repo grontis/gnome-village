@@ -174,7 +174,7 @@ function applyTrial(state: SessionState, trial: TrialEvent): SessionState {
     wrong_count: trial.retry_count + (trial.correct ? 0 : 1),
     replay_count: trial.replay_count,
     prompt_level: trial.prompt_level,
-    prompt_heard: trial.prompt_modality === 'audio',
+    prompt_heard: trial.prompt_modality === 'audio' || trial.prompt_modality === 'both',
     selectable_since_ms: null,
     last_response: {
       choice_index: trial.choices_shown.indexOf(trial.response),
@@ -237,9 +237,18 @@ function hintLevel({ hint_1_after, hint_2_after }: ResolvedConfig['play'], wrong
   return 0;
 }
 
-function promptModality({ config, prompt_heard }: SessionState): TrialEvent['prompt_modality'] {
-  if (!config.audio.prompts) return 'visual';
-  return prompt_heard ? 'audio' : 'none';
+function promptModality(state: SessionState): TrialEvent['prompt_modality'] {
+  const heard = state.config.audio.prompts && state.prompt_heard;
+  if (showsLetter(state)) return heard ? 'both' : 'visual';
+  return heard ? 'audio' : 'none';
+}
+
+/**
+ * Whether the prompt is in writing. Baseline and probe show the letter only when nothing can be
+ * spoken, whatever the play settings say.
+ */
+export function showsLetter({ config, session_type }: Pick<SessionState, 'config' | 'session_type'>): boolean {
+  return !config.audio.prompts || (session_type === 'play' && config.play.show_letter);
 }
 
 function allDone(state: SessionState): boolean {

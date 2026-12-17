@@ -1,5 +1,5 @@
 import type { SessionType } from '@/core';
-import { SessionView, startSession } from './support/app';
+import { saveSettings, SessionView, startSession } from './support/app';
 import { readLog, trialsOf } from './support/log';
 import { expect, test } from './support/test';
 
@@ -7,6 +7,7 @@ test.skip(process.env.E2E_SERVER === 'dev', 'Only the production build works off
 
 test('after one visit, every kind of session works with the network off', async ({ page, context }) => {
   test.setTimeout(120_000);
+  await saveSettings(page, { baseline_trials_per_item: 2 });
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await context.setOffline(true);

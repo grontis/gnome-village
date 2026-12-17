@@ -1,11 +1,14 @@
 .list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  align-items: start;
   gap: 12px;
 }
 
 .goal {
-  display: flex;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-content: start;
   gap: 14px;
   padding: 14px 16px;
   border-radius: var(--radius);
@@ -13,7 +16,6 @@
 }
 
 .mark {
-  flex: none;
   display: grid;
   place-items: center;
   width: 32px;

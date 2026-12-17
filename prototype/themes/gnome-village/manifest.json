@@ -1,15 +1,22 @@
 {
   "assets": {
     "background": "background.svg",
+    "beam": "beam.svg",
+    "creature.pushed": "creature-pushed.svg",
+    "creature.sleepy": "creature.svg",
     "fog": "fog.svg",
+    "gnome.casting": "gnome-casting.svg",
     "gnome.happy": "gnome-happy.svg",
     "gnome.resting": "gnome.svg",
     "ground": "ground.svg",
     "house.large": "house-large.svg",
+    "house.lit": "house-lit.svg",
     "house.small": "house-small.svg",
     "lantern.fog": "lantern-fog.svg",
     "lantern.lit": "lantern-lit.svg",
     "lantern.unlit": "lantern-unlit.svg",
+    "spark.empty": "spark-empty.svg",
+    "spark.full": "spark-full.svg",
     "tree.near": "tree-near.svg"
   }
 }

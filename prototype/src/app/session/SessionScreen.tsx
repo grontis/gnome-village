@@ -34,6 +34,7 @@ export function SessionScreen({ controller, skill, phrases, onExit }: SessionScr
     [controller, uses_switch, repeat_guard_ms],
   );
   useListening(input);
+  usePauseWhenHidden(controller);
 
   if (state.phase === 'ended') {
     return (
@@ -74,4 +75,18 @@ function carryOut(controller: SessionController, intent: Intent): void {
 
 function useListening(input: InputAdapter): void {
   useEffect(() => input.listen(document), [input]);
+}
+
+/**
+ * The student cannot answer while the tab is hidden or the device is locked. Without a pause that
+ * time would count as time spent on the question.
+ */
+function usePauseWhenHidden(controller: SessionController): void {
+  useEffect(() => {
+    function handleChange() {
+      if (document.visibilityState === 'hidden') controller.pause();
+    }
+    document.addEventListener('visibilitychange', handleChange);
+    return () => document.removeEventListener('visibilitychange', handleChange);
+  }, [controller]);
 }

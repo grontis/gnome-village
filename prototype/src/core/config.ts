@@ -52,6 +52,7 @@ function mergeFiles({ defaults }: Content, goal: Goal, profile: Profile): Resolv
     items: [...goal.items],
     distractor_pool: [...(goal.distractor_pool ?? goal.items)],
     choices_shown: goal.choices_shown ?? defaults.choices_shown,
+    baseline: merge(defaults.baseline, goal.baseline),
     probe: merge(defaults.probe, goal.probe),
     mastery: merge(defaults.mastery, goal.mastery),
     play: merge(defaults.play, goal.play, profile.play),
@@ -74,12 +75,14 @@ function applyOverrides(base: ResolvedConfig, overrides: Overrides): ResolvedCon
     items: [...(overrides.items ?? base.items)],
     distractor_pool: [...(overrides.items ?? base.distractor_pool)],
     choices_shown: overrides.choices ?? base.choices_shown,
+    baseline: merge(base.baseline, { trials_per_item: overrides.baseline_trials_per_item }),
     probe: merge(base.probe, { trials_per_item: overrides.trials_per_item }),
     play: merge(base.play, {
       questions_per_session: overrides.questions_per_session,
       hint_1_after: overrides.hint_1_after,
       hint_2_after: overrides.hint_2_after,
       light_after: overrides.light_after,
+      show_letter: overrides.show_letter,
     }),
     feedback: merge(base.feedback, { pause_ms: overrides.pause_ms }),
     display: merge(base.display, {

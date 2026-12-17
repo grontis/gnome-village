@@ -11,6 +11,6 @@
   <path fill="#80573c" d="M102 283V228Q104 205 122 205T142 228V286Q120 287 102 283z"/>
   <path fill="none" stroke="#5b3c2b" stroke-width="3" d="M115 206V285M129 206V286"/>
   <circle cx="136" cy="248" r="4" fill="#e3b04b"/>
-  <circle cx="178" cy="222" r="19" fill="#5b3c2b"/><circle cx="178" cy="222" r="14" fill="#ffd877"/>
+  <circle cx="178" cy="222" r="19" fill="#5b3c2b"/><circle cx="178" cy="222" r="14" fill="#4a5a66"/>
   <path fill="none" stroke="#5b3c2b" stroke-width="3.5" d="M178 208V236M164 222H192"/>
 </svg>

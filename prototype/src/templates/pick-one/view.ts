@@ -1,4 +1,4 @@
-import type { SessionState, Skill } from '@/core';
+import { showsLetter, type SessionState, type Skill } from '@/core';
 import type { PickOneView } from '../types';
 
 export function pickOneView(state: SessionState, skill: Skill): PickOneView {
@@ -10,7 +10,8 @@ export function pickOneView(state: SessionState, skill: Skill): PickOneView {
     questionKey: `${state.session_id}:${state.question_index}`,
     choices: question.choices.map((itemId) => ({ itemId, label: labelOf(itemId) })),
     selectable: state.phase === 'awaiting' && !state.paused,
-    visualPrompt: state.config.audio.prompts ? null : `Tap the letter ${labelOf(question.item_id)}`,
+    visualPrompt: showsLetter(state) ? `Tap the letter ${labelOf(question.item_id)}` : null,
+    canReplay: state.config.audio.prompts,
     hintIndex: showsHint(state) ? question.correct_position : null,
     feedback: feedbackOf(state),
   };

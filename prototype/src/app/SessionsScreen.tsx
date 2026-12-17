@@ -10,7 +10,7 @@ import { Message, type MessageContent } from './Message';
 import { coreCtx, findSkill, type Services } from './services';
 import styles from './SessionsScreen.module.css';
 import {
-  describeGoal, describeSession, describeStatus, localDateTime, percent, SESSION_TYPES, VOID_REASONS,
+  describeGoal, describeSession, describeStatus, localDateTime, minutes, percent, SESSION_TYPES, VOID_REASONS,
 } from './words';
 
 function VoidDialog({ session, onVoid, onClose }: {
@@ -88,7 +88,7 @@ function SessionTable({ content, sessions, onVoid }: {
 }) {
   return (
     <div className={styles.scroller} role="region" aria-label="Table of past sessions" tabIndex={0}>
-      <table className={styles.table}>
+      <table className={styles.table} aria-label="Past sessions">
         <thead>
           <tr>
             <th scope="col">Date and time</th>
@@ -98,6 +98,7 @@ function SessionTable({ content, sessions, onVoid }: {
             <th scope="col" className={styles.number}>Answered</th>
             <th scope="col" className={styles.number}>Correct</th>
             <th scope="col" className={styles.number}>Accuracy</th>
+            <th scope="col" className={styles.number}>Active minutes</th>
             <th scope="col">Status</th>
             <th scope="col"><span className="visually-hidden">Action</span></th>
           </tr>
@@ -112,6 +113,7 @@ function SessionTable({ content, sessions, onVoid }: {
               <td className={styles.number}>{session.questions_answered}</td>
               <td className={styles.number}>{session.correct}</td>
               <td className={styles.number}>{session.accuracy === null ? 'None' : percent(session.accuracy)}</td>
+              <td className={styles.number}>{minutes(session.active_ms)}</td>
               <td>{describeStatus(session)}</td>
               <td>
                 {session.status !== 'open' && !session.void_reason && (
@@ -192,7 +194,8 @@ export function SessionsScreen({ services, events, overrides }: {
           <>
             <SessionTable content={content} sessions={[...sessions].reverse()} onVoid={setVoiding} />
             <p className="help">
-              Correct means right first time, without a hint. Accuracy is correct out of answered.
+              Correct means right first time, without a hint. Accuracy is correct out of answered. Active
+              minutes leave out pauses.
             </p>
           </>
         )}

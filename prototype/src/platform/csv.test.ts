@@ -21,6 +21,7 @@ function summary(changes: Partial<SessionSummary> = {}): SessionSummary {
     accuracy: 0.875,
     status: 'completed',
     void_reason: null,
+    active_ms: 95_000,
     all_audio: true,
     ...changes,
   };
@@ -37,9 +38,9 @@ function column(csv: string, header: string): (string | undefined)[] {
 describe('sessionsCsv', () => {
   it('writes the whole file as the spec lays it out', () => {
     expect(sessionsCsv([summary()])).toBe(
-      '﻿Student code,Date,Session type,Goal,Questions answered,Number correct,Accuracy,Completed,Voided,' +
+      '﻿Student code,Date,Session type,Goal,Questions answered,Number correct,Accuracy,Active minutes,Completed,Voided,' +
         'Configuration version,Session ID\r\n' +
-        `S-001,2026-12-16,probe,g-001,8,7,87.5%,yes,no,cfg-12e4567,${SESSION_A}\r\n`,
+        `S-001,2026-12-16,probe,g-001,8,7,87.5%,1.6,yes,no,cfg-12e4567,${SESSION_A}\r\n`,
     );
   });
 
@@ -75,7 +76,7 @@ describe('trialsCsv', () => {
         'prompt_level,retry_count,response_ms,timestamp,app_version,seq,correct_position,input_modality,' +
         'config_version,schema_version,presentation_index,replay_count,prompt_modality\r\n' +
         `${trial.event_id},S-001,${SESSION_A},probe,letter-recognition-uppercase,B,A|B|C,C,false,` +
-        '2,3,2345,2026-12-16T15:04:05.678Z,0.1.0,1,1,touch,cfg-12e4567,1,4,5,audio\r\n',
+        '2,3,2345,2026-12-16T15:04:05.678Z,0.1.0,1,1,touch,cfg-12e4567,2,4,5,audio\r\n',
     );
   });
 

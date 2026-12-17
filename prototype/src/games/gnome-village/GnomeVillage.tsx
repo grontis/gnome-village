@@ -3,21 +3,34 @@ import { PickOne } from '@/templates';
 import { Asset } from '../Asset';
 import type { GameProps } from '../types';
 import type { AssetName } from './assets';
+import { battleAt, type Battle } from './battle';
+import { ChargeMeter } from './ChargeMeter';
 import styles from './GnomeVillage.module.css';
 import { Lanterns } from './Lanterns';
 
-/** A misty wood at dusk. It clears as the session goes on, and lit lanterns warm it. */
+/**
+ * A misty wood at dusk, with a sleepy fog creature on the village. Each finished question charges
+ * the hero, and each full charge is a move that pushes the creature back. Nothing is ever lost.
+ */
 export function GnomeVillage({ activity, lanterns, done, total, lastSignal, assetUrl }: GameProps) {
-  const cleared = total > 0 ? done / total : 0;
   const litCount = lanterns.filter((lantern) => lantern.lit).length;
   const cheering = activity.view.feedback?.kind === 'correct';
+  const battle = battleAt(done, total);
+  // Not read from lastSignal: if the same answer lit a lantern, that is the signal it holds.
+  const casting = cheering && battle.movesDone > 0 && battle.charge === 0;
+  // The meter stays full while the move is made.
+  const usedUp = battleAt(done - 1, total).needed;
+  const meter = casting ? { charge: usedUp, needed: usedUp } : battle;
+  const won = battle.movesDone === battle.moves;
+
   const art = (name: AssetName, className: string | undefined) => (
     <Asset name={name} assetUrl={assetUrl} className={className} />
   );
   const sceneStyle = {
-    '--cleared': cleared,
+    '--cleared': battle.movesDone / battle.moves,
     '--warmth': lanterns.length > 0 ? litCount / lanterns.length : 0,
   } as CSSProperties;
+  const pose = cheering ? 'gnome.happy' : 'gnome.resting';
 
   return (
     <div className={styles.game} data-motion={activity.reducedMotion ? 'reduced' : 'full'}>
@@ -29,13 +42,21 @@ export function GnomeVillage({ activity, lanterns, done, total, lastSignal, asse
         {art('tree.near', styles.rightTree)}
         {art('ground', styles.ground)}
         {art('house.small', styles.smallHouse)}
-        {art('house.large', styles.largeHouse)}
+        {art(won ? 'house.lit' : 'house.large', styles.largeHouse)}
         {art('fog', styles.nearFog)}
-        <div className={[styles.gnome, cheering && styles.cheering].filter(Boolean).join(' ')}>
-          {art(cheering ? 'gnome.happy' : 'gnome.resting', styles.gnomeArt)}
+        {casting && art('beam', styles.beam)}
+        <div className={cx(styles.creature, won && styles.gone)}>
+          {art(casting ? 'creature.pushed' : 'creature.sleepy', styles.creatureArt)}
+        </div>
+        <div className={cx(styles.gnome, cheering && !casting && styles.cheering)}>
+          {art(casting ? 'gnome.casting' : pose, styles.gnomeArt)}
+        </div>
+        <div className={styles.meter}>
+          <ChargeMeter charge={meter.charge} needed={meter.needed} assetUrl={assetUrl} />
         </div>
       </div>
       <div className={styles.content}>
+        <p className="visually-hidden">{statusSentence(battle)}</p>
         <Lanterns lanterns={lanterns} lastSignal={lastSignal} assetUrl={assetUrl} />
         <div className={styles.activity}>
           <PickOne {...activity} />
@@ -43,4 +64,13 @@ export function GnomeVillage({ activity, lanterns, done, total, lastSignal, asse
       </div>
     </div>
   );
+}
+
+function statusSentence({ moves, movesDone, charge, needed }: Battle): string {
+  if (movesDone === moves) return 'The hero has cleared the fog from the village.';
+  return `The hero has ${charge} of ${needed} sparks, and has made ${movesDone} of ${moves} moves.`;
+}
+
+function cx(...names: (string | false | undefined)[]): string {
+  return names.filter(Boolean).join(' ');
 }

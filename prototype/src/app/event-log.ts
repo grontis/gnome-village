@@ -1,4 +1,4 @@
-import type { LogEvent } from '@/core';
+import { upgradeEvents, type LogEvent } from '@/core';
 import { createLogWriter, type EventStore, type LogWriter } from '@/platform';
 
 export interface LogSnapshot {
@@ -21,7 +21,7 @@ export interface EventLog {
 }
 
 export async function openEventLog(store: EventStore): Promise<EventLog> {
-  let snapshot: LogSnapshot = { events: await store.readAll(), unsaved: [] };
+  let snapshot: LogSnapshot = { events: upgradeEvents(await store.readAll()), unsaved: [] };
   let queue = createLogWriter(store);
   const listeners = new Set<() => void>();
 

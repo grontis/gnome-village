@@ -1,0 +1,123 @@
+/* Takes the whole width of the goal it belongs to. */
+.figure {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+
+.graph {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  font-size: 13px;
+}
+
+.graph text {
+  fill: var(--ink-soft);
+}
+
+.tick,
+.goalLabel {
+  text-anchor: end;
+}
+
+.graph .goalLabel {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.date {
+  text-anchor: middle;
+}
+
+.grid {
+  stroke: var(--surface-sunken);
+}
+
+.goal {
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+}
+
+.phase {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.line {
+  stroke: var(--moss);
+  stroke-width: 2;
+}
+
+/* The two are told apart by shape and fill, not by colour. */
+.baseline {
+  fill: var(--surface-raised);
+  stroke: var(--moss);
+  stroke-width: 2.5;
+}
+
+.probe {
+  fill: var(--moss);
+  stroke: var(--surface-raised);
+  stroke-width: 2;
+}
+
+.target {
+  fill: transparent;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  font-size: 0.95rem;
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.details summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 0;
+  color: var(--moss);
+  cursor: pointer;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.table th,
+.table td {
+  padding: 4px 12px 4px 0;
+  border-top: 1px solid var(--surface-sunken);
+  text-align: left;
+}
+
+@media (forced-colors: active) {
+  .graph text,
+  .graph .goalLabel {
+    fill: CanvasText;
+  }
+
+  .probe {
+    fill: CanvasText;
+  }
+
+  .baseline,
+  .line,
+  .goal,
+  .phase {
+    stroke: CanvasText;
+  }
+}

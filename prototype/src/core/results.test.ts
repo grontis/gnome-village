@@ -160,7 +160,7 @@ describe('goalStatus', () => {
   });
 
   it('is not met without probes', () => {
-    expect(status([])).toEqual({ met: false, streak: 0, needed: 3, accuracy_needed: 0.8, probes: [] });
+    expect(status([])).toEqual({ met: false, streak: 0, needed: 3, accuracy_needed: 0.8, probes: [], baselines: [] });
   });
 
   // The table in "Computed results".
@@ -224,17 +224,89 @@ describe('goalStatus', () => {
     expect(status(probe(8).events, { config }).probes).toHaveLength(1);
   });
 
-  it('counts custom probes only while custom settings are in force', () => {
-    const custom = { config_version: 'custom-abc' };
-    const events = logOf(probe(8, { start: custom }), probe(8));
+  it('counts probes marked custom when the change was not to the probe itself', () => {
+    const start = { config_version: 'custom-abc' };
+    const sameTest = { ...withPlay({ show_letter: true }), baseline: { trials_per_item: 3 } };
+    const otherTest = { ...CONFIG, probe: { ...CONFIG.probe, trials_per_item: 3 } };
+    const events = logOf(probe(8, { start, config: sameTest }), probe(12, { start, config: otherTest }));
     expect(status(events).probes).toHaveLength(1);
-    expect(status(events, custom).probes).toHaveLength(2);
+    expect(status(events, { config: otherTest }).probes).toHaveLength(1);
   });
 
   it('uses the mastery values now in force', () => {
     const config = { ...CONFIG, mastery: { accuracy: 0.5, consecutive_probes: 1 } };
     expect(status(probe(4).events, { config })).toMatchObject({ met: true, needed: 1, accuracy_needed: 0.5 });
     expect(status(probe(4).events)).toMatchObject({ met: false, streak: 0 });
+  });
+});
+
+describe('the sessions behind a goal', () => {
+  const status = (events: readonly LogEvent[], config = CONFIG) =>
+    goalStatus(events, { student_code: 'S-001', goal_id: 'g-001', config });
+
+  it('include finished baselines of any length, which never affect whether the goal is met', () => {
+    const long = { ...CONFIG, baseline: { trials_per_item: 10 } };
+    const baseline = session('baseline', { config: long }).finish();
+    const before = status(logOf(probe(8), probe(8)));
+    const after = status(logOf(baseline, probe(8), probe(8)));
+    expect(after.baselines.map(({ questions_answered }) => questions_answered)).toEqual([40]);
+    expect(after).toMatchObject({ streak: before.streak, met: before.met });
+  });
+
+  it('keep a baseline that was shortened in the settings after those are reset', () => {
+    const short = { ...CONFIG, baseline: { trials_per_item: 1 } };
+    const baseline = session('baseline', { config: short, start: { config_version: 'custom-abc' } }).finish();
+    expect(status(baseline.events).baselines).toHaveLength(1);
+  });
+
+  it('leave out baselines that were voided, stopped, not heard or about other letters', () => {
+    const stopped = session('baseline');
+    stopped.answer(true);
+    stopped.send('end');
+    const unheard = session('baseline');
+    unheard.answer(true, { heard: false });
+    unheard.send('advance');
+    unheard.finish();
+    const others = session('baseline', { config: { ...CONFIG, items: ['A', 'B', 'C'] } }).finish();
+    const events = [...logOf(stopped, unheard, others), ...voided(session('baseline').finish())];
+    expect(status(events).baselines).toEqual([]);
+  });
+
+  it('still count when the baseline length or the letter shown in play has changed', () => {
+    const changed = { ...withPlay({ show_letter: true }), baseline: { trials_per_item: 10 } };
+    const events = logOf(session('baseline').finish(), probe(8));
+    expect(status(events, changed)).toMatchObject({ streak: 1 });
+    expect(status(events, changed).baselines).toHaveLength(1);
+  });
+});
+
+describe('active time', () => {
+  const activeMs = (run: Runner) => summarizeSessions(run.events)[0]?.active_ms;
+
+  it('adds up the time to each answer and to a pause, and leaves out the pause', () => {
+    const run = session('probe');
+    run.world.now += 4000;
+    run.answer(true);
+    run.world.now += 1500;
+    run.send('advance');
+    run.world.now += 2500;
+    run.send('pause');
+    run.world.now += 600_000;
+    run.send('resume');
+    run.world.now += 3000;
+    run.answer(true);
+    expect(activeMs(run)).toBe(4000 + 4000 + 3000);
+  });
+
+  it('leaves out the time an interrupted session waited to be continued or stopped', () => {
+    const run = session('probe');
+    run.world.now += 4000;
+    run.answer(true);
+    const days = 3 * 86_400_000;
+    run.world.now += days;
+    run.send('end');
+    expect(activeMs(run)).toBe(4000);
+    expect(activeMs(session('probe'))).toBe(0);
   });
 });
 

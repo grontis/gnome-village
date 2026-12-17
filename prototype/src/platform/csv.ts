@@ -18,6 +18,7 @@ const SESSION_COLUMNS: readonly Column<SessionSummary>[] = [
   { header: 'Questions answered', value: (session) => session.questions_answered },
   { header: 'Number correct', value: (session) => session.correct },
   { header: 'Accuracy', value: (session) => percentage(session.accuracy) },
+  { header: 'Active minutes', value: (session) => minutes(session.active_ms) },
   { header: 'Completed', value: (session) => yesNo(session.status === 'completed') },
   { header: 'Voided', value: (session) => yesNo(session.void_reason !== null) },
   { header: 'Configuration version', value: (session) => session.config_version },
@@ -87,6 +88,10 @@ function localDate(session: SessionSummary): string {
 
 function percentage(accuracy: number | null): string {
   return accuracy === null ? '' : `${Math.round(accuracy * 1000) / 10}%`;
+}
+
+function minutes(ms: number): number {
+  return Math.round(ms / 6000) / 10;
 }
 
 function yesNo(value: boolean): string {

@@ -5,11 +5,13 @@ export interface FormValues {
   items: readonly string[];
   /** null: play keeps the student's own number and probes keep the goal's. Only when those differ. */
   choices: ChoiceCount | null;
+  baseline_trials_per_item: string;
   trials_per_item: string;
   questions_per_session: string;
   hint_1_after: number | null;
   hint_2_after: number | null;
   light_after: string;
+  show_letter: boolean;
   /** Shown to the teacher in seconds and saved in milliseconds. */
   pause_seconds: string;
   target_size: ResolvedConfig['display']['target_size'];
@@ -17,10 +19,12 @@ export interface FormValues {
 }
 
 export type Field = keyof FormValues;
-export type NumberField = 'trials_per_item' | 'questions_per_session' | 'light_after' | 'pause_seconds';
+export type NumberField =
+  'baseline_trials_per_item' | 'trials_per_item' | 'questions_per_session' | 'light_after' | 'pause_seconds';
 export type FormErrors = Partial<Record<Field, string>>;
 
 export const RANGES: Record<NumberField, { min: number; max: number; step: number }> = {
+  baseline_trials_per_item: { min: 1, max: 10, step: 1 },
   trials_per_item: { min: 1, max: 5, step: 1 },
   questions_per_session: { min: 4, max: 30, step: 1 },
   light_after: { min: 1, max: 10, step: 1 },
@@ -33,11 +37,13 @@ export function toFormValues(base: ResolvedConfig, overrides: Overrides): FormVa
   return {
     items: overrides.items ?? base.items,
     choices: overrides.choices ?? sharedChoices,
+    baseline_trials_per_item: String(overrides.baseline_trials_per_item ?? base.baseline.trials_per_item),
     trials_per_item: String(overrides.trials_per_item ?? base.probe.trials_per_item),
     questions_per_session: String(overrides.questions_per_session ?? base.play.questions_per_session),
     hint_1_after,
     hint_2_after,
     light_after: String(overrides.light_after ?? base.play.light_after),
+    show_letter: overrides.show_letter ?? base.play.show_letter,
     pause_seconds: String((overrides.pause_ms ?? base.feedback.pause_ms) / 1000),
     target_size: overrides.target_size ?? base.display.target_size,
     game: overrides.game ?? base.game,
@@ -99,11 +105,15 @@ export function parseForm(
     ...untouched(saved, values, base),
     ...(changed('items') && { items: [...values.items] }),
     ...(changed('choices') && values.choices && { choices: values.choices }),
+    ...(changed('baseline_trials_per_item') && {
+      baseline_trials_per_item: Number(values.baseline_trials_per_item),
+    }),
     ...(changed('trials_per_item') && { trials_per_item: Number(values.trials_per_item) }),
     ...(changed('questions_per_session') && { questions_per_session: Number(values.questions_per_session) }),
     ...(changed('hint_1_after') && { hint_1_after: values.hint_1_after }),
     ...(changed('hint_2_after') && { hint_2_after: values.hint_2_after }),
     ...(changed('light_after') && { light_after: Number(values.light_after) }),
+    ...(changed('show_letter') && { show_letter: values.show_letter }),
     ...(changed('pause_seconds') && { pause_ms: Math.round(Number(values.pause_seconds) * 1000) }),
     ...(changed('target_size') && { target_size: values.target_size }),
     ...(changed('game') && { game: values.game }),

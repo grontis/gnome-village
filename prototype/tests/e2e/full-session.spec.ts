@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import type { SessionType } from '@/core';
-import { SessionView, startSession, tabTo } from './support/app';
+import { saveSettings, SessionView, startSession, tabTo } from './support/app';
 import { phrases } from './support/content';
 import { expectOneWholeSession, readLog, trialsOf } from './support/log';
 import { expect, test } from './support/test';
@@ -35,6 +35,8 @@ const SESSIONS: { type: SessionType; name: string; upToType: number }[] = [
 
 for (const { type, name, upToType } of SESSIONS) {
   test(`a full ${type} session by keyboard alone`, async ({ page }) => {
+    // As long as a probe, where the real one would take some minutes.
+    await saveSettings(page, { baseline_trials_per_item: 2 });
     const session = new SessionView(page);
     await startByKeyboard(page, 0, upToType);
 

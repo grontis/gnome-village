@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:defaults:v1",
+  "$id": "urn:gnome-village:defaults:v2",
   "title": "Defaults",
   "type": "object",
   "properties": {
@@ -15,6 +15,20 @@
           "const": 3
         }
       ]
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "trials_per_item": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "trials_per_item"
+      ],
+      "additionalProperties": false
     },
     "probe": {
       "type": "object",
@@ -92,13 +106,17 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 10
+        },
+        "show_letter": {
+          "type": "boolean"
         }
       },
       "required": [
         "questions_per_session",
         "hint_1_after",
         "hint_2_after",
-        "light_after"
+        "light_after",
+        "show_letter"
       ],
       "additionalProperties": false
     },
@@ -211,6 +229,7 @@
   },
   "required": [
     "choices_shown",
+    "baseline",
     "probe",
     "mastery",
     "play",

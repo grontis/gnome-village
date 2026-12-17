@@ -72,6 +72,24 @@ test('three passing probes meet the goal, and voiding one takes that back', asyn
   await expect(page.getByText('Voided: student was helped')).toBeVisible();
 });
 
+test('play shows the letter as well as saying it, and a probe only says it', async ({ page }) => {
+  await page.goto('/');
+  const session = new SessionView(page);
+  for (const type of ['play', 'probe'] as const) {
+    await startSession(page, { type });
+    const { target, right } = await session.question();
+    await expect(page.getByText(`Tap the letter ${target}`)).toHaveCount(type === 'play' ? 1 : 0);
+    await expect(session.replay).toBeVisible();
+    await session.choices.nth(right).click();
+    await session.question();
+    await session.pause.click();
+    await page.getByRole('button', { name: 'End session' }).click();
+    await page.getByRole('button', { name: 'End session' }).click();
+    await page.getByRole('button', { name: 'Back to start' }).click();
+  }
+  expect(trialsOf(await readLog(page)).map((trial) => trial.prompt_modality)).toEqual(['both', 'audio']);
+});
+
 test('play gives a spoken hint, then a highlight, and lights a lantern', async ({ page }) => {
   await saveSettings(page, { light_after: 1 });
   await page.goto('/');
