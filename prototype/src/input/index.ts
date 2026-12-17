@@ -16,7 +16,7 @@ export interface InputAdapterOptions {
    */
   repeatGuardMs: number;
   onIntent: (intent: Intent) => void;
-  /** Milliseconds on a clock that never goes backwards. */
+  /** Milliseconds on a clock that never goes backward. */
   now: () => number;
   /** When the choices last opened, on the same clock. null while they are closed. */
   choicesOpenSince: () => number | null;

@@ -31,7 +31,7 @@
   justify-content: center;
 }
 
-/* Each cell draws its own dip of string, so neighbours join into one garland. */
+/* Each cell draws its own dip of string, so neighbors join into one garland. */
 .cell {
   position: relative;
   width: min(100cqw / var(--columns), var(--height) * 1.1);

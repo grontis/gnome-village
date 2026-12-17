@@ -25,7 +25,7 @@ How to run, try out and show the prototype. Rules and reasons are in [technical-
 
 ## What to pick on Start
 
-| Session type | Use it for | Hints and retries | Counts towards the goal |
+| Session type | Use it for | Hints and retries | Counts toward the goal |
 | --- | --- | --- | --- |
 | Baseline | What the student knows before any practice | No | No |
 | Play | Practice, and the only one with the gnome village | Yes | No |
@@ -37,7 +37,7 @@ The intended order for a student is **baseline once, then play often, with a pro
 | --- | --- |
 | S-001 | The standard setup. Two goals: A B C D and E F M W |
 | S-002 | Switch user. Two choices in play, reduced motion, and a **Next** button instead of moving on automatically |
-| S-003 | No sound. The prompt is written, so probes never count towards the goal |
+| S-003 | No sound. The prompt is written, so probes never count toward the goal |
 
 ## Full walkthrough
 
@@ -45,16 +45,20 @@ Use S-001 and the goal A, B, C, D, with default settings.
 
 ### 1. Baseline
 
+A baseline asks each letter 10 times, so this is 40 questions. For a quick look, first set "Times to ask each letter in the baseline" to 2 in Settings. It is marked as custom in the data, but it still counts after you reset the settings.
+
 - [ ] Run a baseline and get a few wrong on purpose.
 - [ ] Every answer gets the same "Thank you.", right or wrong. That is deliberate, so it never gives the answer away.
 
 ### 2. Play
 
 - [ ] Answer one question wrong twice. The first time, the prompt repeats. The second time, the right letter is highlighted.
-- [ ] Answer the rest right first time, and watch the fog thin.
+- [ ] The letter to find is shown as well as spoken. Baseline and probe only say it.
+- [ ] Answer the rest, and watch the stars above the gnome. A full set makes the gnome push the fog creature back, after questions 2, 5 and 8.
+- [ ] After the last question, the creature leaves and the house lights up. Wrong answers never set this back.
 - [ ] Play a second session. **Lanterns cannot light in the first one:** each needs 3 right first tries, and 8 questions ask each of the 4 letters only twice.
 - [ ] Press **Hear it again**. It is always allowed and does not count as a hint.
-- [ ] Press Escape or **Pause**, then **Resume**.
+- [ ] Press Escape or **Pause**, then **Resume**. Switching tabs or locking the screen also pauses.
 
 ### 3. Interrupt it
 
@@ -68,8 +72,9 @@ Use S-001 and the goal A, B, C, D, with default settings.
 
 ### 5. Data
 
-- [ ] On Sessions, **Void** that fourth probe. The goal is met again. Voiding cannot be undone.
-- [ ] Export `sessions.csv`, the one meant for IEP review.
+- [ ] On Sessions, look at the graph under the goal: a hollow square for the baseline, dots for probes, a dashed line at 80%. Point at a marker for its details.
+- [ ] **Void** that fourth probe. The goal is met again, and the probe leaves the graph. Voiding cannot be undone.
+- [ ] Export `sessions.csv`, the one meant for IEP review. It has active minutes, without pauses.
 - [ ] Export `trials.csv`. The question you got wrong twice has three rows with the same `presentation_index`.
 
 ### 6. Other ways to play
@@ -86,6 +91,8 @@ Use S-001 and the goal A, B, C, D, with default settings.
 | To see | Change |
 | --- | --- |
 | Lanterns light quickly, for a demo | Correct answers to light a lantern: 1 |
+| A shorter baseline | Times to ask each letter in the baseline: 2 |
+| Real recognition in play, not matching | The letter to find: Only say it |
 | An easier game | Number of choices: 2 |
 | A harder game | Pick letters that look alike, such as E, F, M, W |
 | No help | Both hint settings: Off |
@@ -112,11 +119,15 @@ Some settings are only in files under `prototype/content/`:
 **During**
 
 - [ ] Let them play first, without explaining.
-- [ ] Then show a probe, the Sessions screen and `sessions.csv`.
+- [ ] Then show a probe, the graph on the Sessions screen and `sessions.csv`.
 - [ ] Let them change a setting and play again.
 
 **Ask**
 
+- [ ] Should the student choose the gnome's move, or is watching enough?
+- [ ] Is the sleepy fog creature right for the students?
+- [ ] Is a 40-question baseline realistic? For A–M it would be 130.
+- [ ] Should the letter be visible in play?
 - [ ] Should lanterns light from practice, or only once a probe proves the letter?
 - [ ] Should a student see whether they were right during a probe?
 - [ ] Is hearing the prompt again during a probe fair, or is it help?
@@ -132,7 +143,9 @@ The rest are in the spec under [Questions for the teacher](technical-spec.md#que
 | What you see | Why |
 | --- | --- |
 | My sessions are gone | Different port or browser, or the browser's data was cleared |
-| A finished probe did not count | Sessions says if a prompt was not spoken. Otherwise it was voided, stopped early, or run with changed settings that have since been reset or changed again |
+| A finished probe did not count | Sessions says if a prompt was not spoken. Otherwise it was voided, stopped early, or asked different letters, a different number of choices or a different number of questions from the settings now in force |
+| A baseline is missing from the graph | Sessions says if a prompt was not spoken, which is always so for S-003. Otherwise as above, except that a baseline's length does not matter |
+| The session paused by itself | The tab was hidden or the screen was locked. This keeps time away out of the data |
 | The prompt is written and not spoken | The student is S-003, or the browser has no voice of its own |
 | A quick tap did nothing | Taps within 0.3 seconds of the last one, or of the choices opening, are ignored on purpose (0.6 for S-002) |
 | A message names a content file and a field | There is a mistake in that JSON file |

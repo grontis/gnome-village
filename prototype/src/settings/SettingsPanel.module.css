@@ -59,7 +59,7 @@
   width: 100%;
 }
 
-/* The checkbox covers its whole tile. Chosen letters get a thick edge and a tick as well as a colour. */
+/* The checkbox covers its whole tile. Chosen letters get a thick edge and a tick as well as a color. */
 .letter {
   position: relative;
   display: grid;

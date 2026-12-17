@@ -1,6 +1,6 @@
 /*
  * Design tokens shared by every layer. Components use CSS Modules and these
- * variables; they do not define colours of their own unless they are part of a
+ * variables; they do not define colors of their own unless they are part of a
  * game's scene.
  */
 @import '@fontsource/andika/latin-400.css';
@@ -28,7 +28,7 @@
   --amber-deep: #8a5300; /* 4.5:1 on white, for amber text and outlines */
   --amber-tint: #fdf0d8;
 
-  /* Feedback. Always paired with a shape or words, never colour alone. */
+  /* Feedback. Always paired with a shape or words, never color alone. */
   --good: #1f6b3f;
   --good-tint: #d8efdf;
   --again: #4a5a80; /* a calm blue: "try again" is not an alarm */

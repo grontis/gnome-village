@@ -103,7 +103,7 @@ The prototype uses simple, free-to-use art, and the design keeps all art replace
 - **Art is content, not code.** The game layer asks for an asset by name, such as "lantern lit," and a theme pack maps each name to a file. An artist can later deliver a replacement pack with no code changes.
 - **A flat vector style.** SVG shapes scale to any screen, stay small and animate with CSS.
 - **Public-domain sources first.** [Kenney's game assets](https://kenney.nl/support) are CC0, which allows commercial use with no attribution.
-- **A licence ledger from the first asset.** One file lists each asset, its source and its licence. Assets licensed for non-commercial use only are excluded, because the product is meant to be sold.
+- **A license ledger from the first asset.** One file lists each asset, its source and its license. Assets licensed for non-commercial use only are excluded, because the product is meant to be sold.
 - **The letterforms matter most.** In a letter-recognition pilot the font is the main visual asset. [Andika](https://fontsource.org/fonts/andika/about) was designed for beginning readers and carries the SIL Open Font License, so it is a candidate for the teacher to review. The app serves its own font files.
 
 ## Accessibility and input
@@ -115,7 +115,7 @@ The client targets WCAG 2.1 Level AA and is built so that accessibility input de
 Activities never handle raw touch events. They receive intents such as "select choice 2," "repeat the prompt" and "pause." An input adapter turns a device's signals into those intents.
 
 - **Built in the prototype:** touch and keyboard adapters.
-- **Added later:** switch-specific behaviour, eye gaze and other devices, each as a new adapter.
+- **Added later:** switch-specific behavior, eye gaze and other devices, each as a new adapter.
 
 Many switch interfaces send keyboard keys, so solid keyboard support covers much of switch access.
 
@@ -383,7 +383,7 @@ Four questions need the teacher, and four need the engineer. Until the teacher's
 - [ ] Decide the audio approach: pre-recorded clips or browser speech synthesis.
 - [ ] Settle the DynamoDB access patterns and key design in the implementation plan.
 - [ ] Design teacher sign-in; the authentication approach is not yet chosen.
-- [ ] Choose the symbol and art sources, and check their licences for commercial use.
+- [ ] Choose the symbol and art sources, and check their licenses for commercial use.
 
 ### Risks
 

@@ -34,7 +34,7 @@ describe('input modality', () => {
     ['a key', pointerClick('', 0), 'keyboard'],
     ['a key, as a plain MouseEvent', plainClick(0), 'keyboard'],
     ['a mouse, as a plain MouseEvent', plainClick(1), 'mouse'],
-  ])('recognises %s', (_name, event, modality) => {
+  ])('recognizes %s', (_name, event, modality) => {
     adapter().onChoose(2, event);
     expect(intents).toEqual([{ type: 'choose', index: 2, modality }]);
   });

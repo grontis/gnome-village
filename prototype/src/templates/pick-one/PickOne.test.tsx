@@ -103,7 +103,7 @@ describe('choosing', () => {
       await userEvent.click(button);
       expect(document.activeElement).toBe(button);
     }
-    // The session ignores them. The repeat guard needs them, to recognise a burst of taps.
+    // The session ignores them. The repeat guard needs them, to recognize a burst of taps.
     expect(props.bindings.onChoose).toHaveBeenCalledTimes(3);
     expect(props.bindings.onReplay).toHaveBeenCalledTimes(1);
   });

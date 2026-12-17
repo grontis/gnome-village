@@ -48,13 +48,13 @@ export interface ContentProblem {
 export interface Ctx {
   /** UTC ISO 8601, e.g. "2026-12-16T15:04:05.678Z". */
   wallTime: string;
-  /** A clock that never goes backwards, for response_ms. */
+  /** A clock that never goes backward, for response_ms. */
   monotonicMs: number;
   newId: () => string;
   appVersion: string;
 }
 
-/** A student's play history for one skill: what has been earned towards lit letters. */
+/** A student's play history for one skill: what has been earned toward lit letters. */
 export interface PlayProgress {
   /** Correct first responses without a hint, per item, across play sessions. */
   counts: Readonly<Record<string, number>>;

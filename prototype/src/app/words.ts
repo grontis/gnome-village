@@ -3,8 +3,8 @@ import type { SessionSummary, SessionType, Skill, VoidReason } from '@/core';
 
 export const SESSION_TYPES: Record<SessionType, { name: string; line: string }> = {
   baseline: { name: 'Baseline', line: 'A first look at what the student knows, before practice. No hints.' },
-  probe: { name: 'Probe', line: 'A short check of progress. Only probes count towards the goal. No hints.' },
-  play: { name: 'Play', line: 'Practice with hints and second tries. Does not count towards the goal.' },
+  probe: { name: 'Probe', line: 'A short check of progress. Only probes count toward the goal. No hints.' },
+  play: { name: 'Play', line: 'Practice with hints and second tries. Does not count toward the goal.' },
 };
 
 export const VOID_REASONS: Record<VoidReason, { choice: string; status: string }> = {

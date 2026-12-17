@@ -26,7 +26,7 @@ async function savePicture(page: Page, name: string, { width, height }: typeof L
   if (fullPage) await setBarPosition('');
 }
 
-/** Colours are only right once fades have finished. */
+/** Colors are only right once fades have finished. */
 async function settle(page: Page): Promise<void> {
   await page.evaluate(() => Promise.all([
     document.fonts.ready,

@@ -3,7 +3,7 @@ export interface Battle {
   /** Moves in the whole session. */
   moves: number;
   movesDone: number;
-  /** Sparks collected towards the next move. */
+  /** Sparks collected toward the next move. */
   charge: number;
   /** Sparks the next move takes: 2 or 3. 0 once every move is made. */
   needed: number;

@@ -71,12 +71,12 @@ function toCsv<Row>(columns: readonly Column<Row>[], rows: readonly Row[]): stri
 }
 
 function encodeCell(cell: Cell): string {
-  const text = typeof cell === 'string' ? neutralise(cell) : String(cell);
+  const text = typeof cell === 'string' ? neutralize(cell) : String(cell);
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 /** A spreadsheet would run text that starts with one of these as a formula. */
-function neutralise(text: string): string {
+function neutralize(text: string): string {
   return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 

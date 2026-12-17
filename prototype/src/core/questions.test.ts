@@ -154,7 +154,7 @@ describe('buildQuestions', () => {
     expect(new Set(sequences.map(String)).size).toBeGreaterThan(100);
     const cycling = sequences.filter((seq) => seq.slice(3).every((position, i) => position === seq[i]));
     expect(cycling.length).toBeLessThan(10);
-    // No position is favoured for the first question.
+    // No position is favored for the first question.
     for (const count of countBy(sequences.map((seq) => seq[0]), [0, 1, 2]).values()) {
       expect(count).toBeGreaterThan(40);
     }

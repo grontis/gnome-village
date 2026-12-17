@@ -1,6 +1,6 @@
 # Gnome Village: technical spec for prototype zero
 
-Status: draft 4 · Last updated 2026-12-16 · Builds on [technical-design.md](technical-design.md)
+Status: draft 5 · Last updated 2026-12-16 · Builds on [technical-design.md](technical-design.md)
 
 ## Scope
 
@@ -21,14 +21,17 @@ Turning the design into something buildable exposed gaps and a few contradiction
 | 1 | "Mastered" is defined on probes for a whole goal, but lanterns relight per letter during play | Two separate ideas. A letter is **lit** by play and is only a game reward. A goal is **met** by probes and is the only IEP measure | T |
 | 2 | It is unclear whether a retried question is one trial or several. One row per question would always end "correct" and lose the wrong picks | One event per response. `presentation_index` groups the responses to one question | |
 | 3 | `choices_shown` is in the goal and "number of choices" is in the student profile | The goal decides in baseline and probe; the profile decides in play | T |
-| 4 | Baseline and probe have "no hints," but feedback and retries are not mentioned | One response per question, the same neutral acknowledgement whether right or wrong, no retry | T |
+| 4 | Baseline and probe have "no hints," but feedback and retries are not mentioned | One response per question, the same neutral acknowledgment whether right or wrong, no retry | T |
 | 5 | Replaying the prompt is an accessibility feature, but `prompt_level` 1 is "read-aloud repeated," which is a hint | A replay the student asks for is allowed in every mode and counted in `replay_count`. Level 1 means the game repeated it after a wrong answer | T |
-| 6 | With audio off, the prompt has to show the letter, which turns recognition into matching | Prompt and feedback audio are separate settings. `prompt_modality` is logged, and visually prompted probes do not count towards the goal | T |
-| 7 | Sessions must be "identical each time," which lets a student memorise the order | One fixed form per goal, as designed. The format allows several equivalent forms later | T |
+| 6 | With audio off, the prompt has to show the letter, which turns recognition into matching | Prompt and feedback audio are separate settings. `prompt_modality` is logged, and visually prompted probes do not count toward the goal | T |
+| 7 | Sessions must be "identical each time," which lets a student memorize the order | One fixed form per goal, as designed. The format allows several equivalent forms later | T |
 | 8 | Voids are events, but the log only defines trials | The log holds six event types, with trials as one of them | |
 | 9 | A switch interface that sends key presses looks the same as a keyboard | The profile declares switch use; key input from that student is logged as `switch`. `mouse` is added to the enum | |
 | 10 | The draft sort key uses device time, but ISO timestamps with offsets do not sort as text | Timestamps are UTC. The local offset is stored once per session | |
-| 11 | The device never changes configuration, but the settings panel does | Panel settings are local overrides. They produce a `custom-` configuration version, so experiments are never mistaken for real data | |
+| 11 | The device never changes configuration, but the settings panel does | Panel settings are local overrides. They produce a `custom-` configuration version, so sessions run with them can always be told apart | |
+| 12 | The concept document has a battle loop where correct answers charge the hero's action. The design reduced it to lanterns | A battle in the gnome village, worked out from the questions finished. See [The battle](#the-battle) | T |
+| 13 | The concept document gives the baseline 10 items per letter, and gives no length for a probe | Baseline and probe have separate lengths: 10 and 2 | T |
+| 14 | In the concept document the student sees the letter as well as hearing it, which makes the task matching | The letter is shown in play, with a setting to turn that off. Baseline and probe only say it | T |
 
 ## Stack
 
@@ -60,7 +63,7 @@ src/
   settings/    Settings panel
   app/         Screens, routing, wiring
 content/       Skills, goals, profiles (JSON)
-themes/        Art packs and the licence ledger
+themes/        Art packs and the license ledger
 schemas/       Generated JSON Schema
 ```
 
@@ -142,12 +145,13 @@ stateDiagram-v2
 
 | | Baseline | Probe | Play |
 | --- | --- | --- | --- |
-| Questions | Every item × `probe.trials_per_item` | Same form as baseline | `play.questions_per_session` |
-| Order, distractors, positions | Fixed by `probe.form_seed` | Same | New random seed each session |
+| Questions | Every item × `baseline.trials_per_item` | Every item × `probe.trials_per_item` | `play.questions_per_session` |
+| Order, distractors, positions | Fixed by `probe.form_seed` | Fixed by `probe.form_seed` | New random seed each session |
+| Prompt | Spoken | Spoken | Spoken, and written if `play.show_letter` is on |
 | Hints | None | None | Hint ladder |
 | Retries | None | None | Until correct |
 | Feedback | Neutral | Neutral | Correct or try again |
-| Counts towards the goal | No | Yes, when completed | No |
+| Counts toward the goal | No | Yes, when completed | No |
 | Can light a letter | No | No | Yes |
 
 **Building the question list.** Questions come in blocks, each containing every item once in shuffled order. The same item never appears twice in a row, where the item set allows it. The correct answer's position is balanced across the list, so each position is right equally often, give or take one. Distractors come from `distractor_pool`, which defaults to the goal's own items. All randomness comes from a seeded generator inside the core, so a seed always gives the same list.
@@ -161,6 +165,8 @@ All of these are pure functions over the event log and are never stored.
 - **Session accuracy:** correct first responses at prompt level 0, divided by questions answered.
 - **Lit:** a letter is lit after `play.light_after` correct first responses without a hint, counted across all play sessions. It never goes out again.
 - **Goal met:** the latest `mastery.consecutive_probes` probes each reached `mastery.accuracy`. Only probes that were completed, not voided, prompted by audio and run with the same probe settings count.
+- **Baselines to compare with:** those that were completed, not voided, prompted by audio and asked for the same letters in the same way. Their length does not matter.
+- **Active time:** the time that led up to each answer or pause. Pauses are left out, and so is time with the page hidden or the app closed.
 
 The number of questions in a probe matters more than it looks. The table shows how often a student who is purely guessing would pass a single probe at 80%:
 
@@ -174,13 +180,15 @@ Requiring three passes in a row makes a false "met" very unlikely in every case.
 
 ## Event log
 
+The format is at version 2. Version 1 had no `baseline` or `play.show_letter` in a session's settings, and no `both` in `prompt_modality`. Version 1 events are brought up to date in memory when they are read, and the stored ones are never changed.
+
 ### Event types
 
 | Type | When | Extra fields |
 | --- | --- | --- |
 | `session_started` | Session begins | `goal_id`, `seed`, `utc_offset_minutes`, `config` (full resolved copy) |
 | `trial` | Each response | See below |
-| `session_paused` | Pause | None |
+| `session_paused` | Pause, including when the page is hidden | None |
 | `session_resumed` | Resume, including after a crash | None |
 | `session_ended` | Session ends | `reason`: `completed` or `stopped` |
 | `session_voided` | Teacher voids a session | `reason`: `wrong_student`, `interrupted`, `helped` or `other` |
@@ -203,7 +211,7 @@ Every event carries `event_id`, `event_type`, `schema_version`, `student_code`, 
 | `retry_count` | Wrong responses on this question before this one |
 | `replay_count` | Student-requested replays before this response. **New** |
 | `response_ms` | Time from choices becoming selectable to selection, less time paused. After a replay it restarts |
-| `prompt_modality` | `audio`, `visual`, or `none` when a spoken prompt could not be played. **New** |
+| `prompt_modality` | `audio`, `visual`, `both` when the letter was shown and heard, or `none` when a spoken prompt could not be played. **New** |
 | `input_modality` | `touch`, `mouse`, `keyboard` or `switch` |
 
 The design's `trial_id` is the trial's `event_id`, and the CSV export uses the name `trial_id`. `received_at` is added by the future server.
@@ -224,7 +232,7 @@ A session with no `session_ended` event was interrupted. On the next start, the 
 
 Two files, readable in Excel and Google Sheets without cleanup:
 
-- **`sessions.csv`**: one row per session, with student code, local date, type, goal, questions answered, number correct, accuracy, completed, voided and configuration version. This is the one for IEP review.
+- **`sessions.csv`**: one row per session, with student code, local date, type, goal, questions answered, number correct, accuracy, active minutes, completed, voided and configuration version. This is the one for IEP review.
 - **`trials.csv`**: one row per trial, with every field. Lists are joined with `|`.
 
 ## Configuration
@@ -238,6 +246,7 @@ Content files are validated at startup. A bad file shows a message naming the fi
   "items": ["A", "B", "C", "D"],
   "distractor_pool": null,
   "choices_shown": 3,
+  "baseline": { "trials_per_item": 10 },
   "probe": { "trials_per_item": 2, "form_seed": 1 },
   "mastery": { "accuracy": 0.8, "consecutive_probes": 3 }
 }
@@ -265,17 +274,19 @@ A single form, opened from the start screen, with a plain-language label for eac
 
 The panel shows the settings most likely to change how the game feels. The rest have the same effect but are edited in the JSON files. Moving one into the panel later means adding one form field.
 
-The mastery values and the number of choices come from the concept document. The other defaults are starting guesses.
+The mastery values, the number of choices, the baseline length and showing the letter in play come from the concept document. The other defaults are starting guesses.
 
 | Parameter | Default | Range | What it changes | In panel |
 | --- | --- | --- | --- | --- |
-| `items` | A, B, C, D | 2 to 26 letters | Letters being practised | Yes |
+| `items` | A, B, C, D | 2 to 26 letters | Letters being practiced | Yes |
 | `choices_shown`, `display.choices` | 3 | 2 or 3 | Number of choices; one control sets both | Yes |
+| `baseline.trials_per_item` | 10 | 1 to 10 | Baseline length | Yes |
 | `probe.trials_per_item` | 2 | 1 to 5 | Probe length | Yes |
 | `play.questions_per_session` | 8 | 4 to 30 | Play length | Yes |
 | `play.hint_1_after` | 1 | 1 to 5, or off | Wrong answers before the prompt repeats | Yes |
 | `play.hint_2_after` | 2 | 1 to 5, or off | Wrong answers before the highlight | Yes |
 | `play.light_after` | 3 | 1 to 10 | Correct answers to light a lantern | Yes |
+| `play.show_letter` | On | On, off | Whether play also shows the letter to find | Yes |
 | `feedback.pause_ms` | 1500 | 500 to 5000 | Wait before the next question | Yes |
 | `display.target_size` | Large | Standard, large | Size of choices | Yes |
 | `game` | Gnome village | Gnome village, plain | Presentation, from step 4 | Yes |
@@ -298,11 +309,28 @@ If there are fewer letters than choices, the panel says so and will not save.
 | Paused | Resume, or end the session (asks to confirm) |
 | Finished | A celebration that does not depend on the score, then back to Start |
 | Settings | As above |
-| Sessions | Past sessions with accuracy and goal status, CSV export, void a session, delete all data |
+| Sessions | Goal status with a progress graph, past sessions with accuracy and active minutes, CSV export, void a session, delete all data |
 
 The teacher's tap on Start also unlocks audio, because browsers block sound until someone interacts with the page.
 
-**Gnome village layout.** A row of lanterns in fog, one per letter in the goal. A correct answer thins the fog, and lighting a letter lights its lantern. A wrong answer takes nothing away. Baseline and probe always use the plain game, whatever the `game` setting says.
+**Gnome village layout.** A row of lanterns in fog, one per letter in the goal, above a village with a fog creature asleep on its largest house. Lighting a letter lights its lantern. A wrong answer takes nothing away. Baseline and probe always use the plain game, whatever the `game` setting says.
+
+### The battle
+
+Each question finished gives the hero one spark, however many tries it took. When the charge is full, the hero makes a move: light from a staff pushes the creature back, it shrinks, and the fog thins. The last question always completes the last move. The creature drifts off and the house lights up.
+
+- **There is no way to lose.** The creature never attacks, and nothing is on a clock.
+- **It has no state of its own.** `battleAt(done, total)` in `games/gnome-village` works it out from the questions finished, so it cannot affect scoring, and an interrupted session needs nothing extra.
+- **Moves take 2 or 3 sparks.** A session of `total` questions has `ceil(total / 3)` moves, spread evenly. Eight questions give moves after questions 2, 5 and 8.
+- **A move lasts at most 1.2 seconds,** inside the pause after an answer. It adds no waiting. With reduced motion the poses change and nothing moves.
+
+### Progress graph
+
+Each goal on the Sessions screen has a graph of accuracy in its baselines and probes, with a line at the accuracy the goal needs. It shows exactly the sessions that goal status uses, so the two cannot disagree.
+
+- Sessions are evenly spaced in the order they were run, and labeled with dates.
+- Baseline and probe have different marker shapes. A vertical line divides them, and no line joins them.
+- The same numbers are available as a table.
 
 ## Input and accessibility
 
@@ -312,7 +340,7 @@ The teacher's tap on Start also unlocks audio, because browsers block sound unti
 - When a question appears, focus moves to the group of choices and not to the first choice, so a stray key press does not answer.
 - Choices are at least 120 CSS px (standard) or 200 px (large), with at least 24 px between them. In a window less than 600 px high, such as a zoomed one, large choices shrink so that all of them stay in view, but never below 120 px.
 - Motion is reduced if either the profile or the device setting asks for it.
-- Correct, incorrect and hint states never rely on colour alone.
+- Correct, incorrect and hint states never rely on color alone.
 
 **Where accessibility and measurement conflict.** Two usual accessibility practices would give away the answer:
 
@@ -333,8 +361,8 @@ WCAG 1.1.1 has an exception for tests, but it does not clearly extend to the rul
 
 ## Art
 
-- A theme is a folder with a manifest mapping asset names, such as `lantern.lit`, to files. A missing asset shows a labelled placeholder.
-- `themes/LICENSES.md` lists each asset's source and licence. A test fails if a file is not listed.
+- A theme is a folder with a manifest mapping asset names, such as `lantern.lit`, to files. A missing asset shows a labeled placeholder.
+- `themes/LICENSES.md` lists each asset's source and license. A test fails if a file is not listed.
 - Letters are live text in self-hosted Andika, pending the teacher's review.
 
 ## Quality bar
@@ -364,7 +392,7 @@ Each step ends with something that runs. Steps 1 to 4 are local only.
 | 1. Core | Scaffold, schemas, state machine, computed results | All session rules pass tests with no UI |
 | 2. Playable | Plain game, touch and keyboard, browser speech, event storage | All three session types run at `localhost`, and a reload can be continued |
 | 3. Settings and data | Settings panel, Sessions screen, CSV export | A changed setting shows up in the next session, and both CSV files open cleanly in Excel |
-| 4. Gnome village | Fog and lanterns, theme pack | The game can be switched with no change to `core` or `templates` |
+| 4. Gnome village | Fog, lanterns and battle, theme pack | The game can be switched with no change to `core` or `templates` |
 | 5. Classroom-ready | HTTPS hosting, offline install, accessibility pass, device testing | The four proofs in the design are met |
 
 The teacher can try it on the engineer's computer from step 3. Step 4 is the better first showing if the gnome theme matters to their reaction.
@@ -378,6 +406,7 @@ The spec left these open. They follow the closest rule above and are easy to cha
 - **Retry without a hint.** Until a hint level is reached, "try again" leads straight back to the choices with no spoken prompt. Repeating the prompt would be a level 1 hint that the log did not record. From level 1 on, each retry repeats the prompt.
 - **Retry layout.** A retry shows the same choices in the same places, and wrong choices stay available.
 - **Ending after the last answer.** If every question has been answered, ending the session counts as `completed`, even if the last feedback was still showing.
+- **Hiding the page.** Switching tabs, minimizing the browser or locking the device pauses the session. Otherwise the time away would count in `response_ms` and active time. Whether every device reports being put to sleep has not been tested.
 - **Resuming.** Resuming while a question is open repeats its prompt. Resuming during feedback moves on.
 - **What an interruption loses.** The log holds responses and not prompts, so replays asked for since the last response are lost if the app is closed. Nothing else is.
 - **`replay_count`** counts replays on the current question so far, across retries, as `retry_count` does.
@@ -393,7 +422,8 @@ The spec left these open. They follow the closest rule above and are easy to cha
 **Goal status**
 
 - Status is worked out against the settings now in force: the same letters, distractors, number of choices and `probe` block.
-- Probes run with changed settings (`custom-`) count only while changed settings are in force. After "Reset to defaults," only real probes count.
+- The `custom-` mark plays no part in this. A probe run while only other settings were changed, such as the baseline length or a play setting, is the same test and counts.
+- A finished baseline or probe in which some prompt was not spoken says on the Sessions screen that it does not count, and why.
 
 **Configuration**
 
@@ -409,14 +439,18 @@ The spec left these open. They follow the closest rule above and are easy to cha
 
 Defaults are in place, so these can be answered while the build is under way.
 
-1. Should a lantern light from practice during play, or only once the letter is proven in a probe?
-2. During a probe, should the student see whether they were right? The draft shows the same neutral response either way.
-3. May a student ask to hear the prompt again during a probe without it counting as help?
-4. Should every probe ask the same questions in the same order, or rotate between a few equivalent versions?
-5. How many questions can a student comfortably answer in a probe? The draft has 8.
-6. If a student needs two choices in play, should their probes also have two?
-7. Do any students play without sound? If so, how do you ask "which one is B?" today?
-8. Should the wrong choices be deliberately similar letters (E and F, M and W) or clearly different ones?
+1. Should the student choose the hero's move, or is watching it enough?
+2. Is a sleepy fog creature right for these students, or should it be fog with no face?
+3. With 10 questions per letter, a baseline has 40 questions for A–D and 130 for A–M. Is that realistic, and over how many sittings?
+4. Should the letter be visible in play, given that this makes it a matching task and lets lanterns light from matching?
+5. Should a lantern light from practice during play, or only once the letter is proven in a probe?
+6. During a probe, should the student see whether they were right? The draft shows the same neutral response either way.
+7. May a student ask to hear the prompt again during a probe without it counting as help?
+8. Should every probe ask the same questions in the same order, or rotate between a few equivalent versions?
+9. How many questions can a student comfortably answer in a probe? The draft has 8.
+10. If a student needs two choices in play, should their probes also have two?
+11. Do any students play without sound? If so, how do you ask "which one is B?" today?
+12. Should the wrong choices be deliberately similar letters (E and F, M and W) or clearly different ones?
 
 The design's open questions on devices, switch and AAC use, and goal wording also still stand.
 

@@ -13,7 +13,7 @@ const allFiles = readdirSync(THEMES, { recursive: true, withFileTypes: true })
   .map((entry) => relative(THEMES, join(entry.parentPath, entry.name)).replaceAll('\\', '/'));
 const artFiles = allFiles.filter((path) => path !== LEDGER && !path.endsWith(`/${MANIFEST}`));
 
-/** The table's rows as [file or package, source, licence]. */
+/** The table's rows as [file or package, source, license]. */
 const ledger = readFileSync(join(THEMES, LEDGER), 'utf8')
   .split(/\r?\n/)
   .filter((line) => line.startsWith('|'))
@@ -30,7 +30,7 @@ const themes = readdirSync(THEMES, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map((entry) => entry.name);
 
-describe('licence ledger', () => {
+describe('license ledger', () => {
   it('lists every art file', () => {
     expect(artFiles.length).toBeGreaterThan(0);
     expect(artFiles.filter((path) => !ledgerFiles.includes(path))).toEqual([]);
@@ -40,7 +40,7 @@ describe('licence ledger', () => {
     expect(ledgerFiles.filter((path) => !artFiles.includes(path))).toEqual([]);
   });
 
-  it('gives a source and a licence for every entry, including the font', () => {
+  it('gives a source and a license for every entry, including the font', () => {
     for (const row of ledger) {
       expect(row).toHaveLength(3);
       expect(row.every((cell) => cell !== '')).toBe(true);

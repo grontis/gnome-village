@@ -25,7 +25,7 @@
   transform-origin: left;
 }
 
-/* Contrast themes give every background the page's colour, and the bar would always look empty. */
+/* Contrast themes give every background the page's color, and the bar would always look empty. */
 @media (forced-colors: active) {
   .fill {
     background: Highlight;
@@ -33,7 +33,7 @@
   }
 }
 
-/* Auto margins centre the activity, and unlike justify-content they never cut off its top. */
+/* Auto margins center the activity, and unlike justify-content they never cut off its top. */
 .activity {
   width: 100%;
   margin: auto 0;

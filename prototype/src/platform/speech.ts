@@ -62,7 +62,7 @@ interface Playback {
 function speechWith(synth: SpeechSynthesis, voice: SpeechSynthesisVoice): Speech {
   let current: Playback | null = null;
 
-  /** Settles before cancelling, so that the browser's own late callbacks find nothing to do. */
+  /** Settles before canceling, so that the browser's own late callbacks find nothing to do. */
   function stop(): void {
     current?.settle('stopped');
     synth.cancel();

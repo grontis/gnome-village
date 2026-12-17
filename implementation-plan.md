@@ -1,8 +1,8 @@
 # Closing the gaps with the teacher's concept document
 
-Status: proposed, not built · 2026-12-16 · Extends [technical-spec.md](technical-spec.md)
+Status: built · 2026-12-16 · Extends [technical-spec.md](technical-spec.md)
 
-The prototype covers the concept document's learning and data side but not its battle loop, baseline length or progress graph. This plan adds them in four steps. The app works after each step, so you can stop after any of them.
+The first prototype covered the concept document's learning and data side but not its battle loop, baseline length or progress graph. This plan added them in four steps. The three decisions below were approved as recommended.
 
 ## What gets built
 
@@ -21,13 +21,11 @@ Left for later:
 - **Weekly probe reminders and picture choices.** Neither is needed to try out the core loop.
 - **Everything in the document's own section 8,** such as creatures, loot and the home space.
 
-## Decisions to confirm
-
-The plan assumes the recommended answer to each.
+## Decisions
 
 1. **Does the hero's move happen by itself, or does the student pick one?** Recommended: by itself. Picking adds a screen that isn't a letter question, and more scanning for switch users. The teacher's wider vision does mention choosing moves, so it is the natural next addition.
 2. **Is the default baseline really 10 per letter?** Recommended: yes, because it is the teacher's number. It means 40 questions for four letters, and 130 for the A–M set the document suggests. The teacher should see those totals before settling on it.
-3. **Is the letter shown in play by default?** Recommended: yes, as the document says. The catch is that lanterns can then be lit by matching shapes rather than knowing the letter. Only probes count towards the goal, so the IEP measure is unaffected.
+3. **Is the letter shown in play by default?** Recommended: yes, as the document says. The catch is that lanterns can then be lit by matching shapes rather than knowing the letter. Only probes count toward the goal, so the IEP measure is unaffected.
 
 ## Step 1: the battle
 
@@ -52,7 +50,7 @@ Nowhere new. The battle is a pure function of two props that the game already re
 interface Battle {
   moves: number;      // in the whole session
   movesDone: number;
-  charge: number;     // sparks towards the next move
+  charge: number;     // sparks toward the next move
   needed: number;     // sparks the next move takes: 2 or 3
 }
 export function battleAt(done: number, total: number): Battle;
@@ -74,10 +72,9 @@ The hero is making a move when the feedback is "correct" and `charge` is 0. This
 | Piece | Change |
 | --- | --- |
 | `battle.ts` | New: the function above |
-| `ChargeMeter.tsx` | New: 2 or 3 sparks above the hero. Full and empty differ in shape as well as colour |
-| `FogCreature.tsx` | New: sits over the house and scales with the moves left |
-| `GnomeVillage.tsx` | Uses them, and bases the fog on moves instead of questions |
-| `themes/gnome-village/` | New SVGs: `gnome.casting`, `creature`, `creature.pushed`, `spark.full`, `spark.empty`, `beam`, `house.lit`. Each goes in the manifest and licence ledger |
+| `ChargeMeter.tsx` | New: 2 or 3 sparks above the hero. Full and empty differ in shape as well as color |
+| `GnomeVillage.tsx` | Shows the meter and the creature, which scales with the moves left, and bases the fog on moves instead of questions |
+| `themes/gnome-village/` | New SVGs: `gnome.casting`, `creature.sleepy`, `creature.pushed`, `spark.full`, `spark.empty`, `beam`, `house.lit`. Each goes in the manifest and license ledger |
 
 ### Constraints
 
@@ -106,13 +103,13 @@ Both change the stored configuration, so they go in together with a single forma
 | `play.show_letter` | on, off | on | Yes |
 
 - `buildQuestions` uses the baseline's own length. Probe length, form and scoring do not change.
-- **Goals already met stay met.** Goal status compares probe settings and ignores both new ones. Version hashes will change, but goal status reads only their `cfg-` or `custom-` prefix.
+- **Goals already met stay met.** Goal status compares probe settings and ignores both new ones. Version hashes will change, but goal status does not read them. (At first it read their `custom-` prefix, which made sessions stop counting after unrelated settings were reset. The code review removed that.)
 
 ### Showing the letter
 
 - `pickOneView` fills `visualPrompt` when audio is off, **or** in play with `show_letter` on.
 - The view gets a separate `canReplay` flag. The template currently hides "Hear it again" whenever there is a written prompt, which would now be wrong.
-- `prompt_modality` gains `both`, for a letter that was seen and heard. Goal status requires `audio`, so `both` can never count towards a goal.
+- `prompt_modality` gains `both`, for a letter that was seen and heard. Goal status requires `audio`, so `both` can never count toward a goal.
 - `applyTrial` must treat `both` as heard, or a restored session would log the next answer wrongly.
 
 ### Old sessions
@@ -140,15 +137,15 @@ The log is append-only and is not checked when read, so existing sessions lack t
 
 `src/app/ProgressGraph.tsx` goes under each goal on the Sessions screen. It is hand-written SVG, because the app has 28 KB of its script budget left and a chart library could use most of it.
 
-- **Vertical axis:** accuracy, 0 to 100%. **Goal line:** dashed and labelled with the goal's own value, such as "Goal 80%."
-- **Horizontal axis:** sessions in order, evenly spaced and labelled with dates. A true time scale would stack a demo's sessions on top of each other.
+- **Vertical axis:** accuracy, 0 to 100%. **Goal line:** dashed and labeled with the goal's own value, such as "Goal 80%."
+- **Horizontal axis:** sessions in order, evenly spaced and labeled with dates. A true time scale would stack a demo's sessions on top of each other.
 - **Baseline and probes:** different marker shapes, a vertical line between the phases, and no line joining points across it. This is the usual layout for intervention graphs, so it should look familiar to the teacher.
 - **Accessibility:** a one-sentence summary as the image's label, and a "Show as table" section with the same numbers.
 - **Left out:** voided, unfinished and unspoken sessions. A line under the graph says so.
 
 ### Time on task
 
-`SessionSummary` gains `active_ms`, added up from the log's existing timestamps. A gap is skipped if it starts with a pause or ends with a resume, so breaks and closed apps are not counted. It appears as "Active minutes" in the table and `sessions.csv`.
+`SessionSummary` gains `active_ms`, added up from the log's existing timestamps. Only time that leads up to an answer or a pause counts, so breaks and closed apps are left out. Hiding the page pauses the session, which the code review added. (The first version of this rule would have counted the days before an interrupted session was stopped.) It appears as "Active minutes" in the table and `sessions.csv`.
 
 ### Tests
 

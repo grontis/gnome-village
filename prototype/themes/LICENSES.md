@@ -1,10 +1,10 @@
-# Art and font licences
+# Art and font licenses
 
 Every art file in this folder is listed here, with paths relative to `themes/`. A test fails if one is missing. Fonts are installed as packages and are listed by package name.
 
 The SVG files are original work made for this project. They are not copied or traced from any other source.
 
-| File or package | Source | Licence |
+| File or package | Source | License |
 | --- | --- | --- |
 | `gnome-village/background.svg` | Original, made for this project | Same as this project |
 | `gnome-village/beam.svg` | Original, made for this project | Same as this project |
@@ -26,4 +26,4 @@ The SVG files are original work made for this project. They are not copied or tr
 | `gnome-village/tree-near.svg` | Original, made for this project | Same as this project |
 | npm `@fontsource/andika` | Andika, by SIL | SIL Open Font License 1.1 |
 
-The app icons are outside this folder: `public/icon.svg`, and the three PNG files that `scripts/make-icons.mjs` renders from it. They are original, made for this project, under the same licence as this project.
+The app icons are outside this folder: `public/icon.svg`, and the three PNG files that `scripts/make-icons.mjs` renders from it. They are original, made for this project, under the same license as this project.

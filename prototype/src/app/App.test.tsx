@@ -80,7 +80,7 @@ describe('choosing and starting a session', () => {
 
   it('warns when the device has no voice, and runs with written prompts', async () => {
     const user = open(await fakeServices({ speech: fakeSpeech(false) }));
-    expect(screen.getByText(/prompts will be shown in writing/).textContent).toMatch(/do not count towards the goal/);
+    expect(screen.getByText(/prompts will be shown in writing/).textContent).toMatch(/do not count toward the goal/);
     await user.click(screen.getByRole('button', { name: 'Start' }));
     expect(startedWith().config.audio.prompts).toBe(false);
   });

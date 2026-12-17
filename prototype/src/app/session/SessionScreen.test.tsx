@@ -329,7 +329,7 @@ describe('finished', () => {
     expect(onExit).toHaveBeenCalledOnce();
   });
 
-  it('shows a labelled box where the theme has no gnome', async () => {
+  it('shows a labeled box where the theme has no gnome', async () => {
     vi.mocked(assetUrl).mockReturnValue(null);
     await playThrough('play', 'right');
     expect(screen.getByText('gnome.happy')).toBeTruthy();

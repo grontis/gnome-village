@@ -128,7 +128,7 @@ describe('GnomeVillage', () => {
     }
   });
 
-  it('shows a labelled box in place of missing art', () => {
+  it('shows a labeled box in place of missing art', () => {
     render(<GnomeVillage {...propsWith({ assetUrl: (name) => (name === 'house.large' ? null : name) })} />);
     expect(screen.getByText('house.large').getAttribute('aria-hidden')).toBe('true');
   });

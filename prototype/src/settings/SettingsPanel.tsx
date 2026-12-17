@@ -151,7 +151,7 @@ export function SettingsPanel({ skill, base, overrides, speech, onSave, onClose 
 
       <form ref={form} className="stack-large" noValidate onSubmit={save}>
         <section className={`card stack ${styles.section}`} aria-labelledby="what-title">
-          <h2 id="what-title">What to practise</h2>
+          <h2 id="what-title">What to practice</h2>
           <OptionGroup
             label="Letters"
             help="These letters are asked about, and also used as the wrong choices."

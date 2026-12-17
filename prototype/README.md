@@ -56,7 +56,7 @@ The browser tests also save a picture of every screen in `test-results/screens/`
 | `src/settings` | The settings panel |
 | `src/app` | Screens, and the session controller that connects the layers |
 | `content` | Skills, goals, sample students, phrases, defaults (JSON) |
-| `themes` | Art, and the licence list |
+| `themes` | Art, and the license list |
 | `schemas` | Generated JSON Schema, the contract for a future backend. Do not edit by hand |
 
 ### How the layers depend on each other
@@ -87,7 +87,7 @@ Every setting also has a default in `content/defaults.json`. A goal or a profile
 2. List every art file in `themes/LICENSES.md`. A test fails if one is missing.
 3. Change the folder name passed to `loadTheme` in `src/app/session/theme.ts`. There is no theme setting yet.
 
-A missing asset shows a labelled placeholder, so a theme can be built one piece at a time.
+A missing asset shows a labeled placeholder, so a theme can be built one piece at a time.
 
 ## Security policy and size limits
 
@@ -98,7 +98,7 @@ The build fails if the JavaScript is over 150 KB compressed, or the whole app is
 ## Known limits
 
 - It is not hosted and has not been tested on tablets. A tablet opening this computer's address over plain HTTP will not work properly, because browsers need HTTPS for parts of the app.
-- Voices differ between computers, and some have no voice of their own. The app then shows the letter instead, and those probes do not count towards the goal. Nor does a probe in which a spoken prompt could not be played.
+- Voices differ between computers, and some have no voice of their own. The app then shows the letter instead, and those probes do not count toward the goal. Nor does a probe in which a spoken prompt could not be played.
 - Every letter still needs checking by ear on the computer you will use.
 - It runs in one tab at a time. A second tab says that the app is already open, and does not start.
 - Data stays in one browser. Clearing the browser's data deletes it, so export the CSV files first.

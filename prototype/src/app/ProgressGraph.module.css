@@ -52,7 +52,7 @@
   stroke-width: 2;
 }
 
-/* The two are told apart by shape and fill, not by colour. */
+/* The two are told apart by shape and fill, not by color. */
 .baseline {
   fill: var(--surface-raised);
   stroke: var(--moss);

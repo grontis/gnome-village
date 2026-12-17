@@ -3,7 +3,7 @@ import type { GameProps } from '../types';
 import type { AssetName } from './assets';
 import styles from './ChargeMeter.module.css';
 
-/** The sparks collected towards the hero's next move. */
+/** The sparks collected toward the hero's next move. */
 export function ChargeMeter({ charge, needed, assetUrl }: {
   charge: number;
   needed: number;

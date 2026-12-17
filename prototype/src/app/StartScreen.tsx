@@ -83,7 +83,7 @@ function StopDialog({ session, onStop, onClose }: {
   return (
     <Dialog title="Stop this session?" onClose={onClose}>
       <p>{describeSession(session)}</p>
-      <p>The answers so far are kept, but the session cannot be continued afterwards.</p>
+      <p>The answers so far are kept, but the session cannot be continued afterward.</p>
       <div className="row">
         <button
           type="button"
@@ -222,13 +222,13 @@ export function StartScreen({ services, events, overrides, choice, onChoose, onR
         {!speech.available && (
           <p className="notice">
             This device has no voice of its own, so prompts will be shown in writing. Probes with written
-            prompts do not count towards the goal.
+            prompts do not count toward the goal.
           </p>
         )}
         {speech.available && !config.audio.prompts && (
           <p className="notice">
             {choice.student_code} has spoken prompts turned off, so prompts will be shown in writing. Probes
-            with written prompts do not count towards the goal.
+            with written prompts do not count toward the goal.
           </p>
         )}
         {problem && (

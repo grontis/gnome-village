@@ -81,7 +81,7 @@ describe('past sessions', () => {
     expect(screen.getByText(/A graph appears here .* if every prompt was spoken/)).toBeTruthy();
   });
 
-  it('shows how far each student is towards each goal', async () => {
+  it('shows how far each student is toward each goal', async () => {
     const services = await fakeServices({ store: fakeStore(await past()) });
     open(services);
     expect(goals()).toHaveLength(services.content.profiles.flatMap((profile) => profile.goal_ids).length);
@@ -158,7 +158,7 @@ describe('voiding a session', () => {
     expect(goalStatus(events, { ...who, ...resolveFor(services, who, {}) }).streak).toBe(0);
   });
 
-  it('changes nothing when cancelled', async () => {
+  it('changes nothing when canceled', async () => {
     const store = fakeStore(await past());
     const before = await store.readAll();
     const user = open(await fakeServices({ store }));
