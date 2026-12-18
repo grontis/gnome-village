@@ -35,7 +35,7 @@ test('a probe looks and sounds the same after a right and a wrong answer', async
       await expect(page.getByText(phrases.neutral)).toBeVisible();
       seen.push(await pageWithoutTheChoice(page, question[answer]));
     });
-    await expect(session.finished).toBeVisible();
+    await session.end();
     const finished = await page.locator('main').innerHTML();
     const spoken = await page.evaluate((from) => window.fakeSpeech.spoken.slice(from), spokenBefore);
     await page.getByRole('button', { name: 'Back to start' }).click();
@@ -59,7 +59,7 @@ test('three passing probes meet the goal, and voiding one takes that back', asyn
     await startSession(page, { type: 'probe' });
     // Seven of eight is 87.5%, above the 80% that a probe needs.
     await session.answerAll(8, ({ right, wrong }, index) => session.choices.nth(index === probe ? wrong : right).click());
-    await expect(session.finished).toBeVisible();
+    await session.end();
     await page.getByRole('button', { name: 'Back to start' }).click();
   }
 

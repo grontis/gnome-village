@@ -23,7 +23,7 @@ test('after one visit, every kind of session works with the network off', async 
     expect(await page.evaluate(() => document.fonts.check('700 100px Andika', 'A'))).toBe(true);
 
     await session.answerAll(8, ({ right }) => session.choices.nth(right).click());
-    await expect(session.finished).toBeVisible();
+    await session.end();
     await page.getByRole('button', { name: 'Back to start' }).click();
   }
 

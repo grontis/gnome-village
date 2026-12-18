@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:defaults:v2",
+  "$id": "urn:gnome-village:defaults:v3",
   "title": "Defaults",
   "type": "object",
   "properties": {
@@ -109,6 +109,9 @@
         },
         "show_letter": {
           "type": "boolean"
+        },
+        "choose_move": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -116,7 +119,8 @@
         "hint_1_after",
         "hint_2_after",
         "light_after",
-        "show_letter"
+        "show_letter",
+        "choose_move"
       ],
       "additionalProperties": false
     },

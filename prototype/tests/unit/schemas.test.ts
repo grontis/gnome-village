@@ -9,7 +9,7 @@ const readSchema = (name: string) => readFileSync(new URL(name, folder), 'utf8')
 const trial = {
   event_id: '0b9f1d5c-6f0e-4f43-8f0a-3f1c7a5e2b11',
   event_type: 'trial',
-  schema_version: 2,
+  schema_version: 3,
   student_code: 'S-001',
   session_id: '5d2c9a70-1f3b-4c7e-9d55-0a4b8e6f7c22',
   session_type: 'play',

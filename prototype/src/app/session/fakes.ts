@@ -87,6 +87,7 @@ export const phrases = {
   correct: 'Yes, you found it!',
   try_again: 'Try again.',
   neutral: 'Thank you.',
+  choose_move: 'Choose a move!',
   finished: 'All done. Thank you for playing!',
 };
 
@@ -122,7 +123,7 @@ export function testConfig(changes: Partial<ResolvedConfig> = {}): ResolvedConfi
     baseline: { trials_per_item: 1 },
     probe: { trials_per_item: 1, form_seed: 1 },
     mastery: { accuracy: 0.8, consecutive_probes: 3 },
-    play: { questions_per_session: 4, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: false },
+    play: { questions_per_session: 4, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: false, choose_move: false },
     feedback: { advance: 'auto', pause_ms: 1500 },
     input: { uses_switch: false, repeat_guard_ms: 0 },
     display: { choices: 3, target_size: 'large', motion: 'full' },

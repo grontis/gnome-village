@@ -9,14 +9,19 @@
     "gnome.happy": "gnome-happy.svg",
     "gnome.resting": "gnome.svg",
     "ground": "ground.svg",
+    "gust": "gust.svg",
     "house.large": "house-large.svg",
     "house.lit": "house-lit.svg",
     "house.small": "house-small.svg",
     "lantern.fog": "lantern-fog.svg",
     "lantern.lit": "lantern-lit.svg",
     "lantern.unlit": "lantern-unlit.svg",
+    "move.light": "move-light.svg",
+    "move.stars": "move-stars.svg",
+    "move.wind": "move-wind.svg",
     "spark.empty": "spark-empty.svg",
     "spark.full": "spark-full.svg",
+    "star.shower": "star-shower.svg",
     "tree.near": "tree-near.svg"
   }
 }

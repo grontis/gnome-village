@@ -38,6 +38,11 @@ for (const { type, name, upToType } of SESSIONS) {
     // As long as a probe, where the real one would take some minutes.
     await saveSettings(page, { baseline_trials_per_item: 2 });
     const session = new SessionView(page);
+    session.pressMove = async (move) => {
+      await expect(page.getByRole('group', { name: phrases.choose_move })).toBeFocused();
+      await tabTo(move);
+      await page.keyboard.press('Enter');
+    };
     await startByKeyboard(page, 0, upToType);
 
     await session.answerAll(QUESTIONS, async ({ right, wrong }, index) => {
@@ -53,6 +58,7 @@ for (const { type, name, upToType } of SESSIONS) {
       await tabTo(session.choices.nth(right));
       await page.keyboard.press(key);
     });
+    await session.end();
     await expect(session.finished).toBeFocused();
 
     const log = await readLog(page);
@@ -79,15 +85,22 @@ test('a full session with a switch, which goes on only when Next is pressed', as
     await page.waitForTimeout(650);
     await page.keyboard.press('Space');
   };
+  session.pressMove = async (move) => {
+    await expect(session.moves).toHaveCount(2);
+    await tabTo(move);
+    await pressWhenAllowed();
+  };
   await startByKeyboard(page, 1, 0);
 
-  await session.answerAll(QUESTIONS, async ({ right }) => {
+  await session.answerAll(QUESTIONS, async ({ right }, index) => {
     await tabTo(session.choices.nth(right));
     await pressWhenAllowed();
+    // Choosing a move is what goes on then, so it costs no extra press.
+    if ([1, 4, 7].includes(index)) return;
     await expect(session.next).toBeFocused();
     await pressWhenAllowed();
   });
-  await expect(session.finished).toBeVisible();
+  await session.end();
 
   const log = await readLog(page);
   expectOneWholeSession(log);
@@ -102,6 +115,7 @@ test.describe('on a touch screen', () => {
     await page.goto('/');
     await startSession(page);
     const session = new SessionView(page);
+    session.pressMove = (move) => move.tap();
 
     await session.answerAll(QUESTIONS, async ({ right, wrong }, index) => {
       if (index === 0) {
@@ -110,13 +124,43 @@ test.describe('on a touch screen', () => {
       }
       await session.choices.nth(right).tap();
     });
-    await expect(session.finished).toBeVisible();
+    await session.end();
 
     const log = await readLog(page);
     expectOneWholeSession(log);
     expect(trialsOf(log)).toHaveLength(QUESTIONS + 1);
     expect(new Set(trialsOf(log).map((trial) => trial.input_modality))).toEqual(new Set(['touch']));
   });
+});
+
+test('a move is still there to choose after a pause and after a reload', async ({ page }) => {
+  await page.goto('/');
+  await startSession(page);
+  const session = new SessionView(page);
+  await session.answerAll(2, ({ right }) => session.choices.nth(right).click());
+  await expect(session.moves).toHaveCount(3);
+  await session.pause.click();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await expect(session.moves).toHaveCount(3);
+  const log = await readLog(page);
+  await session.question();
+  expect(await readLog(page)).toEqual(log);
+
+  await session.answerAll(3, ({ right }) => session.choices.nth(right).click());
+  await expect(session.moves).toHaveCount(3);
+  await page.reload();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(session.moves).toHaveCount(3);
+});
+
+test('moves happen by themselves when the settings say so', async ({ page }) => {
+  await saveSettings(page, { choose_move: false, questions_per_session: 4 });
+  await page.goto('/');
+  await startSession(page);
+  const session = new SessionView(page);
+  session.pressMove = () => Promise.reject(new Error('There should be no move to choose.'));
+  await session.answerAll(4, ({ right }) => session.choices.nth(right).click());
+  await session.end();
 });
 
 test('a double tap answers one question once', async ({ page }) => {

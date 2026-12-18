@@ -321,6 +321,148 @@ describe('moving on by tap', () => {
   });
 });
 
+describe('choosing a move', () => {
+  /** In the gnome village four questions make two moves, after the second and the last. */
+  const choosing = (changes: Partial<ResolvedConfig> = {}): Partial<ResolvedConfig> =>
+    ({ play: { ...testConfig().play, choose_move: true }, ...changes });
+  const turnOf = ({ controller }: Session) => controller.getSnapshot().turn;
+  const MOVE_MS = 1800;
+
+  /** Up to the moment the first moves open. */
+  async function untilMoves(changes: Partial<ResolvedConfig> = {}) {
+    const session = setUp('play', choosing(changes));
+    await answerAndMoveOn(session);
+    await answerAndMoveOn(session);
+    return session;
+  }
+
+  it('comes after the answer is acknowledged, and waits for as long as it takes', async () => {
+    const session = setUp('play', choosing());
+    await answerAndMoveOn(session);
+    expect(turnOf(session)).toBeNull();
+    await finishSpeech(session);
+    answer(session);
+    expect(turnOf(session)).toEqual({ openSince: null, made: null });
+    session.controller.chooseMove('wind');
+    expect(turnOf(session)).toEqual({ openSince: null, made: null });
+
+    session.speech.finish();
+    await vi.advanceTimersByTimeAsync(PAUSE_MS);
+    expect(turnOf(session)).toEqual({ openSince: expect.any(Number), made: null });
+    expect(session.speech.texts.at(-1)).toBe(phrases.choose_move);
+    session.speech.finish();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(stateOf(session.controller)).toMatchObject({ phase: 'feedback', question_index: 1 });
+  });
+
+  it('plays the move out, once, and then asks the next question', async () => {
+    const session = await untilMoves();
+    session.controller.chooseMove('wind');
+    expect(session.speech.speaking).toBe(false);
+    expect(turnOf(session)).toEqual({ openSince: null, made: 'wind' });
+    await vi.advanceTimersByTimeAsync(MOVE_MS - 1);
+    session.controller.chooseMove('light');
+    expect(turnOf(session)?.made).toBe('wind');
+    expect(stateOf(session.controller).phase).toBe('feedback');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(stateOf(session.controller)).toMatchObject({ phase: 'prompting', question_index: 2 });
+    expect(turnOf(session)).toBeNull();
+  });
+
+  it('logs nothing, and leaves the response time alone', async () => {
+    const session = await untilMoves();
+    const before = session.writer.savedTypes;
+    await vi.advanceTimersByTimeAsync(30_000);
+    session.controller.chooseMove('wind');
+    await vi.advanceTimersByTimeAsync(MOVE_MS);
+    expect(session.writer.savedTypes).toEqual(before);
+    await finishSpeech(session);
+    await vi.advanceTimersByTimeAsync(700);
+    answer(session);
+    await settle();
+    expect(session.writer.saved.at(-1)).toMatchObject({ event_type: 'trial', response_ms: 700 });
+  });
+
+  it('comes before the end too', async () => {
+    const session = await untilMoves();
+    session.controller.chooseMove('wind');
+    await vi.advanceTimersByTimeAsync(MOVE_MS);
+    await answerAndMoveOn(session);
+    await answerAndMoveOn(session);
+    expect(turnOf(session)).toEqual({ openSince: expect.any(Number), made: null });
+    session.controller.chooseMove('stars');
+    await vi.advanceTimersByTimeAsync(MOVE_MS);
+    expect(stateOf(session.controller)).toMatchObject({ phase: 'ended', end_reason: 'completed' });
+  });
+
+  it('stands in for Next', async () => {
+    const tap = choosing({ feedback: { advance: 'tap', pause_ms: PAUSE_MS } });
+    const session = setUp('play', tap);
+    await finishSpeech(session);
+    answer(session);
+    await settle();
+    session.controller.next();
+    await finishSpeech(session);
+    answer(session);
+    await settle();
+    expect(session.controller.getSnapshot().waitingForNext).toBe(false);
+    session.speech.finish();
+    await vi.advanceTimersByTimeAsync(PAUSE_MS);
+    expect(session.controller.getSnapshot().waitingForNext).toBe(false);
+    session.controller.chooseMove('light');
+    await vi.advanceTimersByTimeAsync(MOVE_MS);
+    expect(stateOf(session.controller)).toMatchObject({ phase: 'prompting', question_index: 2 });
+  });
+
+  it('is offered again after a pause, but not once it is made', async () => {
+    const session = await untilMoves();
+    session.controller.pause();
+    session.controller.chooseMove('wind');
+    expect(turnOf(session)).toEqual({ openSince: null, made: null });
+    session.controller.resume();
+    await settle();
+    expect(turnOf(session)).toEqual({ openSince: expect.any(Number), made: null });
+
+    session.controller.chooseMove('wind');
+    session.controller.pause();
+    await vi.advanceTimersByTimeAsync(MOVE_MS);
+    expect(stateOf(session.controller)).toMatchObject({ paused: true, phase: 'feedback' });
+    session.controller.resume();
+    await settle();
+    expect(stateOf(session.controller)).toMatchObject({ phase: 'prompting', question_index: 2 });
+  });
+
+  it('is offered again when the app was closed before it was made', async () => {
+    const first = await untilMoves();
+    first.controller.dispose();
+    const controller = continueController(fakeDeps(), { events: first.writer.saved, prior: noProgress });
+    await settle();
+    expect(controller.getSnapshot().turn).toEqual({ openSince: expect.any(Number), made: null });
+  });
+
+  it('does not go on after dispose', async () => {
+    const session = await untilMoves();
+    session.controller.chooseMove('wind');
+    session.controller.dispose();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(stateOf(session.controller).phase).toBe('feedback');
+  });
+
+  it.each<[string, SessionType, Partial<ResolvedConfig>]>([
+    ['with the setting off', 'play', {}],
+    ['in the plain game', 'play', choosing({ game: 'plain' })],
+    ['in a probe', 'probe', choosing()],
+    ['in a baseline', 'baseline', choosing()],
+  ])('never happens %s', async (_name, type, changes) => {
+    const session = setUp(type, changes);
+    const turns = new Set<unknown>();
+    session.controller.subscribe(() => turns.add(turnOf(session)));
+    for (let i = 0; i < 4; i += 1) await answerAndMoveOn(session);
+    expect(stateOf(session.controller).phase).toBe('ended');
+    expect([...turns]).toEqual([null]);
+  });
+});
+
 describe('pausing', () => {
   it('during a prompt stops it, and resuming says it again', async () => {
     const session = setUp();

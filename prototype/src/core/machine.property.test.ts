@@ -20,6 +20,7 @@ const configs: fc.Arbitrary<ResolvedConfig> = fc
       hint_2_after: hint,
       light_after: fc.integer({ min: 1, max: 3 }),
       show_letter: fc.boolean(),
+      choose_move: fc.boolean(),
     }),
     prompts: fc.boolean(),
   })

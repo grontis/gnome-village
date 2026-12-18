@@ -103,6 +103,22 @@
   line-height: 1;
 }
 
+/* "Pick any": a picture over a word, where "pick one" has a letter. */
+.option {
+  grid-template-rows: 1fr auto;
+  padding-bottom: calc(var(--choice-size) * 0.04);
+  font-size: max(16px, calc(var(--choice-size) * 0.115));
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.picture,
+.picture > * {
+  display: block;
+  height: calc(var(--choice-size) * 0.66);
+}
+
 /* Waiting for the prompt or for the next question: flat and quieter, still easy to read. */
 .choice[aria-disabled] {
   --lift: 0 0 0 transparent;

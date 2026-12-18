@@ -12,6 +12,7 @@ export interface FormValues {
   hint_2_after: number | null;
   light_after: string;
   show_letter: boolean;
+  choose_move: boolean;
   /** Shown to the teacher in seconds and saved in milliseconds. */
   pause_seconds: string;
   target_size: ResolvedConfig['display']['target_size'];
@@ -44,6 +45,7 @@ export function toFormValues(base: ResolvedConfig, overrides: Overrides): FormVa
     hint_2_after,
     light_after: String(overrides.light_after ?? base.play.light_after),
     show_letter: overrides.show_letter ?? base.play.show_letter,
+    choose_move: overrides.choose_move ?? base.play.choose_move,
     pause_seconds: String((overrides.pause_ms ?? base.feedback.pause_ms) / 1000),
     target_size: overrides.target_size ?? base.display.target_size,
     game: overrides.game ?? base.game,
@@ -114,6 +116,7 @@ export function parseForm(
     ...(changed('hint_2_after') && { hint_2_after: values.hint_2_after }),
     ...(changed('light_after') && { light_after: Number(values.light_after) }),
     ...(changed('show_letter') && { show_letter: values.show_letter }),
+    ...(changed('choose_move') && { choose_move: values.choose_move }),
     ...(changed('pause_seconds') && { pause_ms: Math.round(Number(values.pause_seconds) * 1000) }),
     ...(changed('target_size') && { target_size: values.target_size }),
     ...(changed('game') && { game: values.game }),

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:log-event:v2",
+  "$id": "urn:gnome-village:log-event:v3",
   "title": "LogEvent",
   "oneOf": [
     {
@@ -13,7 +13,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",
@@ -208,6 +208,9 @@
                 },
                 "show_letter": {
                   "type": "boolean"
+                },
+                "choose_move": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -215,7 +218,8 @@
                 "hint_1_after",
                 "hint_2_after",
                 "light_after",
-                "show_letter"
+                "show_letter",
+                "choose_move"
               ],
               "additionalProperties": false
             },
@@ -373,7 +377,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",
@@ -541,7 +545,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",
@@ -607,7 +611,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",
@@ -673,7 +677,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",
@@ -747,7 +751,7 @@
         },
         "schema_version": {
           "type": "number",
-          "const": 2
+          "const": 3
         },
         "student_code": {
           "type": "string",

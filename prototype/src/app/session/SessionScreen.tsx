@@ -29,7 +29,10 @@ export function SessionScreen({ controller, skill, phrases, onExit }: SessionScr
         repeatGuardMs: repeat_guard_ms,
         onIntent: (intent) => carryOut(controller, intent),
         now: browserClock.monotonicMs,
-        choicesOpenSince: () => controller.getSnapshot().state.selectable_since_ms,
+        choicesOpenSince: () => {
+          const { state: latest, turn } = controller.getSnapshot();
+          return turn ? turn.openSince : latest.selectable_since_ms;
+        },
       }),
     [controller, uses_switch, repeat_guard_ms],
   );
@@ -68,6 +71,8 @@ function carryOut(controller: SessionController, intent: Intent): void {
       return controller.replay();
     case 'next':
       return controller.next();
+    case 'move':
+      return controller.chooseMove(intent.move);
     case 'pause':
       return controller.pause();
   }

@@ -83,6 +83,7 @@ function applyOverrides(base: ResolvedConfig, overrides: Overrides): ResolvedCon
       hint_2_after: overrides.hint_2_after,
       light_after: overrides.light_after,
       show_letter: overrides.show_letter,
+      choose_move: overrides.choose_move,
     }),
     feedback: merge(base.feedback, { pause_ms: overrides.pause_ms }),
     display: merge(base.display, {

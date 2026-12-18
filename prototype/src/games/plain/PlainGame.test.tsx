@@ -23,6 +23,7 @@ function renderedHtml(changes: Partial<SessionState>): string {
       lanterns={[]}
       done={state.questions_done}
       total={state.questions.length}
+      turn={null}
       lastSignal={{ id: 1, signal: { type: 'response_recorded' } }}
       assetUrl={() => null}
     />,
@@ -75,7 +76,8 @@ describe('PlainGame', () => {
         lanterns={[]}
         done={3}
         total={8}
-        lastSignal={null}
+        turn={null}
+      lastSignal={null}
         assetUrl={() => null}
       />,
     );

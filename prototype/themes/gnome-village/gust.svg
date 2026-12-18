@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" width="800" height="160" preserveAspectRatio="none">
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#ffffff" opacity=".35" stroke-width="22" d="M20 80Q220 30 420 74T780 60M60 96Q260 136 460 92T770 104"/>
+    <path stroke="#d3ecf4" opacity=".9" stroke-width="9" d="M10 74Q210 20 410 64T770 40M40 84Q240 60 440 84T790 80M60 98Q260 146 460 100T760 122"/>
+  </g>
+</svg>

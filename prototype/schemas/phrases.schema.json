@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:phrases:v2",
+  "$id": "urn:gnome-village:phrases:v3",
   "title": "Phrases",
   "type": "object",
   "properties": {
@@ -16,6 +16,10 @@
       "type": "string",
       "minLength": 1
     },
+    "choose_move": {
+      "type": "string",
+      "minLength": 1
+    },
     "finished": {
       "type": "string",
       "minLength": 1
@@ -25,6 +29,7 @@
     "correct",
     "try_again",
     "neutral",
+    "choose_move",
     "finished"
   ],
   "additionalProperties": false

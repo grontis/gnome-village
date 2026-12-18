@@ -1,7 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { saveSettings, SessionView, startSession } from './support/app';
-import { content, phrases } from './support/content';
+import { AFTER_REPEAT_GUARD_MS, content, phrases } from './support/content';
 import { addPastSessions } from './support/past';
 import { expect, test } from './support/test';
 
@@ -239,6 +239,10 @@ test('play in the gnome village, from the first prompt to the end', async ({ pag
     if (index === 3) await checkSession(page, 'play-7-lanterns-lit');
     await session.choices.nth(question.right).click();
     if (index === 1) {
+      await expect(session.moves).toHaveCount(3, { timeout: 10_000 });
+      await checkSession(page, 'play-choose-move');
+      await page.waitForTimeout(AFTER_REPEAT_GUARD_MS);
+      await session.moves.nth(1).click();
       await page.waitForTimeout(450);
       await savePicture(page, 'play-move', LANDSCAPE, false);
       await page.setViewportSize(SMALL);
@@ -251,7 +255,7 @@ test('play in the gnome village, from the first prompt to the end', async ({ pag
   await expect(page.getByText(/3 of 4 lanterns lit/)).toBeAttached();
   await checkSession(page, 'play-8-last-answer');
   await expect(page.getByText(phrases.correct)).toBeVisible();
-  await expect(session.finished).toBeVisible();
+  await session.end();
   await checkSession(page, 'finished');
 });
 

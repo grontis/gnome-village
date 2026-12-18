@@ -70,6 +70,14 @@ describe('SettingsPanel', () => {
     });
   });
 
+  it('can let the moves happen by themselves', async () => {
+    const { onSave, user } = open();
+    expect(isChosen('The student chooses')).toBe(true);
+    await user.click(screen.getByRole('radio', { name: 'They happen by themselves' }));
+    await user.click(save());
+    expect(onSave).toHaveBeenCalledWith({ choose_move: false });
+  });
+
   it('treats a value put back to its default as unchanged', async () => {
     const { onSave, user } = open({ overrides: { questions_per_session: 12, items: ['A', 'B', 'C', 'D', 'E'] } });
     await user.clear(questions());

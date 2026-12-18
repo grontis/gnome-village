@@ -32,7 +32,7 @@ test('changed settings show up in the next session, and a reset takes them back'
     asked.add(target);
     await session.choices.nth(right).click();
   });
-  await expect(session.finished).toBeVisible();
+  await session.end();
   expect([...asked].sort()).toEqual(['C', 'D', 'Q', 'R']);
   expect((await readLog(page))[0]?.config_version).toMatch(/^custom-/);
 
@@ -55,7 +55,7 @@ test('a baseline shortened for the day still counts after a reset', async ({ pag
   await startSession(page, { type: 'baseline' });
   const session = new SessionView(page);
   await session.answerAll(4, ({ right }) => session.choices.nth(right).click());
-  await expect(session.finished).toBeVisible();
+  await session.end();
   await page.getByRole('button', { name: 'Back to start' }).click();
   await page.getByRole('link', { name: 'See the settings' }).click();
   await page.getByRole('button', { name: 'Reset to defaults' }).click();
@@ -105,7 +105,7 @@ test('both CSV files hold what is in the log', async ({ page }) => {
     }
     await session.choices.nth(right).click();
   });
-  await expect(session.finished).toBeVisible();
+  await session.end();
   await page.getByRole('button', { name: 'Back to start' }).click();
   await startSession(page, { type: 'probe', student: 'S-003' });
   await session.choices.nth((await session.question()).right).click();

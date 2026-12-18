@@ -13,9 +13,11 @@ z.config({ jitless: true });
 /**
  * 1: the first format.
  * 2: a session's settings gained baseline.trials_per_item and play.show_letter, and prompt_modality
- *    gained "both". upgrade.ts reads version 1.
+ *    gained "both".
+ * 3: a session's settings gained play.choose_move.
+ * upgrade.ts reads the older versions.
  */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 // ---------------------------------------------------------------- settings
 
@@ -43,6 +45,8 @@ export const playSettingsSchema = z.strictObject({
   light_after: z.int().min(1).max(10),
   /** Shows the letter as well as saying it. Play only: in a probe it would turn recognition into matching. */
   show_letter: z.boolean(),
+  /** The student chooses the hero's moves. Otherwise they happen by themselves. Only for games that have moves. */
+  choose_move: z.boolean(),
 });
 export const feedbackSettingsSchema = z.strictObject({
   advance: z.enum(['auto', 'tap']),
@@ -138,6 +142,8 @@ export const phrasesSchema = z.strictObject({
   try_again: z.string().min(1),
   /** Baseline and probe: the same words whether the answer was right or wrong. */
   neutral: z.string().min(1),
+  /** Play, when the student has a move to choose. */
+  choose_move: z.string().min(1),
   finished: z.string().min(1),
 });
 
@@ -155,6 +161,7 @@ export const overridesSchema = z.strictObject({
   hint_2_after: hintAfterSchema.optional(),
   light_after: playSettingsSchema.shape.light_after.optional(),
   show_letter: playSettingsSchema.shape.show_letter.optional(),
+  choose_move: playSettingsSchema.shape.choose_move.optional(),
   pause_ms: feedbackSettingsSchema.shape.pause_ms.optional(),
   target_size: displaySettingsSchema.shape.target_size.optional(),
   game: gameIdSchema.optional(),

@@ -49,7 +49,7 @@ The browser tests also save a picture of every screen in `test-results/screens/`
 | Folder | Contents |
 | --- | --- |
 | `src/core` | The learning core: session rules, question lists, results. Pure TypeScript |
-| `src/templates` | Activity templates. `pick-one` is the only one |
+| `src/templates` | Activity templates: `pick-one`, and `pick-any` for choices with no wrong answer |
 | `src/games` | `gnome-village`, and `plain`, which baseline and probe always use |
 | `src/input` | Touch, mouse, keyboard and switch |
 | `src/platform` | Event storage, speech, clock, CSV |

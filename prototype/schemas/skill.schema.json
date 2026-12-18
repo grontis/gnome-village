@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:skill:v2",
+  "$id": "urn:gnome-village:skill:v3",
   "title": "Skill",
   "type": "object",
   "properties": {

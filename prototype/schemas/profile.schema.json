@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:profile:v2",
+  "$id": "urn:gnome-village:profile:v3",
   "title": "Profile",
   "type": "object",
   "properties": {
@@ -135,6 +135,9 @@
           "maximum": 10
         },
         "show_letter": {
+          "type": "boolean"
+        },
+        "choose_move": {
           "type": "boolean"
         }
       },

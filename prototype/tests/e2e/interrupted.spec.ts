@@ -39,7 +39,7 @@ for (const type of ['play', 'probe'] as const) {
       shown.push(letters);
       await session.choices.nth(right).click();
     });
-    await expect(session.finished).toBeVisible();
+    await session.end();
 
     const log = await readLog(page);
     expectOneWholeSession(log);
@@ -89,7 +89,7 @@ test('a baseline interrupted before the app was updated carries on with its own 
   await page.getByRole('button', { name: 'Continue' }).click();
   const session = new SessionView(page);
   await session.answerAll(6, ({ right }) => session.choices.nth(right).click());
-  await expect(session.finished).toBeVisible();
+  await session.end();
   await page.getByRole('button', { name: 'Back to start' }).click();
   await page.getByRole('link', { name: 'Sessions' }).click();
   await expect(page.getByRole('img', { name: /Baseline: 100%/ })).toBeVisible();

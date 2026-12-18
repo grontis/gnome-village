@@ -32,7 +32,7 @@ describe('starting a session', () => {
       expect.objectContaining({
         event_type: 'session_started',
         seq: 0,
-        schema_version: 2,
+        schema_version: 3,
         student_code: 'S-001',
         session_type: 'play',
         goal_id: 'g-001',

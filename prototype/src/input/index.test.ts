@@ -55,8 +55,9 @@ describe('buttons', () => {
     const input = adapter({ repeatGuardMs: 0 });
     input.onReplay(plainClick(1));
     input.onNext(plainClick(1));
+    input.onMove('wind', plainClick(1));
     input.onPause(plainClick(1));
-    expect(intents).toEqual([{ type: 'replay' }, { type: 'next' }, { type: 'pause' }]);
+    expect(intents).toEqual([{ type: 'replay' }, { type: 'next' }, { type: 'move', move: 'wind' }, { type: 'pause' }]);
   });
 });
 
@@ -94,6 +95,17 @@ describe('repeat guard', () => {
     choicesOpenSince = 1000;
     expect(accepted(adapter(), [1299])).toBe(0);
     expect(accepted(adapter(), [1300])).toBe(1);
+  });
+
+  it('ignores a move made just after the moves open, such as a late tap on a letter', () => {
+    choicesOpenSince = 1000;
+    const input = adapter();
+    time = 1299;
+    input.onMove('wind', plainClick(1));
+    expect(intents).toEqual([]);
+    time = 1599;
+    input.onMove('wind', plainClick(1));
+    expect(intents).toHaveLength(1);
   });
 
   it('counts a burst that goes on while the choices open as one, and so as nothing', () => {

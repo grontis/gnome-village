@@ -10,6 +10,7 @@ for (const type of ['play', 'probe'] as const) {
     await page.goto('/');
     await startSession(page, { type });
     const session = new SessionView(page);
+    session.pressMove = (move) => move.tap();
     await session.question();
 
     // From the moment the browser received the tap to the first frame that shows the response.
@@ -35,7 +36,8 @@ for (const type of ['play', 'probe'] as const) {
     await session.question();
     const times = await page.evaluate(() => (window as unknown as { reactionTimes: number[] }).reactionTimes);
     console.log(`${type}: ${times.map((time) => time.toFixed(0)).join(', ')} ms`);
-    expect(times).toHaveLength(5);
+    // In play, two of the taps choose a move.
+    expect(times).toHaveLength(type === 'play' ? 7 : 5);
     expect(Math.max(...times)).toBeLessThan(LIMIT_MS);
   });
 }

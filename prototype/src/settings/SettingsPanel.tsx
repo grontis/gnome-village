@@ -31,6 +31,11 @@ const PROMPTS = [
   { value: false, title: 'Only say it' },
 ] as const;
 
+const MOVES = [
+  { value: true, title: 'The student chooses' },
+  { value: false, title: 'They happen by themselves' },
+] as const;
+
 const GAMES = Object.values(games).map(({ id, title }) => ({ value: id, title }));
 
 function choiceOptions(base: ResolvedConfig): { value: ChoiceCount | null; title: string }[] {
@@ -56,6 +61,8 @@ function inWords(field: Field, values: FormValues, skill: Skill, base: ResolvedC
       return titleOf(TARGET_SIZES);
     case 'show_letter':
       return titleOf(PROMPTS);
+    case 'choose_move':
+      return titleOf(MOVES);
     case 'game':
       return titleOf(GAMES);
     default:
@@ -240,6 +247,14 @@ export function SettingsPanel({ skill, base, overrides, speech, onSave, onClose 
             options={GAMES}
             onChange={(value) => set('game', value)}
             {...textFor('game')}
+          />
+          <RadioGroup
+            label="The gnome's moves"
+            help="When the stars are full, in the gnome village only. Every move works equally well."
+            value={values.choose_move}
+            options={MOVES}
+            onChange={(value) => set('choose_move', value)}
+            {...textFor('choose_move')}
           />
         </section>
 

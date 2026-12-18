@@ -19,14 +19,14 @@ function contentWith(parts: { goal?: Partial<Goal>; profile?: Partial<Profile> }
       baseline: { trials_per_item: 10 },
       probe: { trials_per_item: 2, form_seed: 1 },
       mastery: { accuracy: 0.8, consecutive_probes: 3 },
-      play: { questions_per_session: 8, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: true },
+      play: { questions_per_session: 8, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: true, choose_move: true },
       feedback: { advance: 'auto', pause_ms: 1500 },
       input: { uses_switch: false, repeat_guard_ms: 300 },
       display: { choices: 3, target_size: 'large', motion: 'full' },
       audio: { prompts: true, feedback: true, volume: 1 },
       game: 'gnome-village',
     },
-    phrases: { correct: 'Yes', try_again: 'Again', neutral: 'Thanks', finished: 'Done' },
+    phrases: { correct: 'Yes', try_again: 'Again', neutral: 'Thanks', choose_move: 'Choose', finished: 'Done' },
     skills: [],
     goals: [{ ...goal, ...parts.goal }],
     profiles: [{ ...profile, ...parts.profile }],
@@ -49,7 +49,7 @@ describe('resolveConfig', () => {
     expect(resolve(contentWith()).config).toEqual({
       ...CONFIG,
       baseline: { trials_per_item: 10 },
-      play: { ...CONFIG.play, show_letter: true },
+      play: { ...CONFIG.play, show_letter: true, choose_move: true },
     });
   });
 
@@ -59,7 +59,7 @@ describe('resolveConfig', () => {
       profile: { play: { hint_1_after: 4 } },
     });
     expect(resolve(content).config.play).toEqual({
-      questions_per_session: 8, hint_1_after: 4, hint_2_after: 2, light_after: 5, show_letter: true,
+      questions_per_session: 8, hint_1_after: 4, hint_2_after: 2, light_after: 5, show_letter: true, choose_move: true,
     });
     expect(resolve(content).config.mastery).toEqual({ accuracy: 0.9, consecutive_probes: 3 });
     expect(resolve(content, { overrides: { hint_1_after: 5 } }).config.play.hint_1_after).toBe(5);
@@ -103,6 +103,7 @@ describe('resolveConfig', () => {
       hint_2_after: null,
       light_after: 10,
       show_letter: false,
+      choose_move: false,
       pause_ms: 5000,
       target_size: 'standard',
       game: 'plain',
@@ -115,7 +116,10 @@ describe('resolveConfig', () => {
       choices_shown: 2,
       baseline: { trials_per_item: 7 },
       probe: { trials_per_item: 5, form_seed: 1 },
-      play: { questions_per_session: 30, hint_1_after: 4, hint_2_after: null, light_after: 10, show_letter: false },
+      play: {
+        questions_per_session: 30, hint_1_after: 4, hint_2_after: null, light_after: 10, show_letter: false,
+        choose_move: false,
+      },
       feedback: { advance: 'auto', pause_ms: 5000 },
       display: { choices: 2, target_size: 'standard', motion: 'full' },
       game: 'plain',

@@ -16,7 +16,7 @@ interface RunningViewProps {
 }
 
 export function RunningView({ snapshot, skill, phrases, input }: RunningViewProps) {
-  const { state, lastSignal, speechFailed, waitingForNext } = snapshot;
+  const { state, lastSignal, speechFailed, waitingForNext, turn } = snapshot;
   const { config } = state;
   const deviceReducesMotion = useReducedMotion();
   const { Component } = games[state.session_type === 'play' ? config.game : 'plain'];
@@ -37,6 +37,12 @@ export function RunningView({ snapshot, skill, phrases, input }: RunningViewProp
           lanterns={lanternsOf(state, skill)}
           done={state.questions_done}
           total={state.questions.length}
+          turn={turn && {
+            open: turn.openSince !== null,
+            made: turn.made,
+            prompt: phrases.choose_move,
+            onMove: input.onMove,
+          }}
           lastSignal={lastSignal}
           assetUrl={assetUrl}
         />

@@ -40,6 +40,10 @@ export class SessionView {
   readonly next: Locator;
   readonly pause: Locator;
   readonly finished: Locator;
+  /** The moves the gnome can make, while there is one to choose. */
+  readonly moves: Locator;
+  /** How this test chooses a move. */
+  pressMove = (move: Locator): Promise<void> => move.click();
 
   constructor(readonly page: Page) {
     this.choices = page.getByRole('button', { name: /^Choice \d$/ });
@@ -47,11 +51,27 @@ export class SessionView {
     this.next = page.getByRole('button', { name: 'Next', exact: true });
     this.pause = page.getByRole('button', { name: 'Pause' });
     this.finished = page.getByRole('heading', { name: phrases.finished });
+    this.moves = page.getByRole('group', { name: phrases.choose_move })
+      .getByRole('button').and(page.locator(':not([aria-disabled])'));
   }
 
-  /** Waits until an answer counts, and works out the right one from the prompt, as a student would. */
+  /** Makes the hero's move if one is due, and waits for what comes after it. */
+  private async moveThen(next: Locator, timeout: number): Promise<void> {
+    await expect(next.or(this.moves.first())).toBeVisible({ timeout });
+    if (!(await this.moves.count())) return;
+    await this.page.waitForTimeout(AFTER_REPEAT_GUARD_MS);
+    await this.pressMove(this.moves.first());
+    await expect(next).toBeVisible({ timeout });
+  }
+
+  /** The end of a finished session, after the last move if the student chooses it. */
+  async end(): Promise<void> {
+    await this.moveThen(this.finished, 10_000);
+  }
+
+  /** Waits until an answer counts, making a move first if one is due, and works out the right one from the prompt, as a student would. */
   async question(timeout = 10_000): Promise<OpenQuestion> {
-    await expect(this.choices.first()).not.toHaveAttribute('aria-disabled', { timeout });
+    await this.moveThen(this.choices.and(this.page.locator(':not([aria-disabled])')).first(), timeout);
     await this.page.waitForTimeout(AFTER_REPEAT_GUARD_MS);
     const letters = await this.choices.allInnerTexts();
     const target = await this.promptedLetter();

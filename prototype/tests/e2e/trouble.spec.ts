@@ -10,7 +10,7 @@ test.describe('with the browser as it is, and nothing faked', () => {
     await startSession(page, { student: 'S-003' });
     const session = new SessionView(page);
     await session.answerAll(8, ({ right }) => session.choices.nth(right).click());
-    await expect(session.finished).toBeVisible();
+    await session.end();
     const log = await readLog(page);
     expectOneWholeSession(log);
     expect(trialsOf(log).every((trial) => trial.prompt_modality === 'visual')).toBe(true);
@@ -47,7 +47,7 @@ test('a probe continued on a device without a voice has written prompts, and doe
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText(/^Tap the letter/)).toBeVisible();
   await session.answerAll(3, ({ right }) => session.choices.nth(right).click());
-  await expect(session.finished).toBeVisible();
+  await session.end();
   expect(trialsOf(await readLog(page)).map((trial) => trial.prompt_modality))
     .toEqual(['audio', 'visual', 'visual', 'visual']);
   await page.goto('/#/sessions');
@@ -63,7 +63,7 @@ test.describe('with a voice that fails', () => {
     await startSession(page, { type: 'probe' });
     const session = new SessionView(page);
     await session.answerAll(4, ({ right }) => session.choices.nth(right).click());
-    await expect(session.finished).toBeVisible();
+    await session.end();
     expect(trialsOf(await readLog(page)).map((trial) => trial.prompt_modality)).toEqual(Array(4).fill('none'));
     await page.goto('/#/sessions');
     await expect(page.getByRole('row').nth(1)).toContainText('100%');

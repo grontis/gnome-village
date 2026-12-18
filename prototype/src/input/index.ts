@@ -5,6 +5,7 @@ export type Intent =
   | { type: 'choose'; index: number; modality: Modality }
   | { type: 'replay' }
   | { type: 'next' }
+  | { type: 'move'; move: string }
   | { type: 'pause' };
 
 export interface InputAdapterOptions {
@@ -30,6 +31,8 @@ export interface InputAdapter {
   onChoose: (index: number, event: MouseEvent) => void;
   onReplay: (event: MouseEvent) => void;
   onNext: (event: MouseEvent) => void;
+  /** A move in the game. Opening the moves counts as opening the choices. */
+  onMove: (move: string, event: MouseEvent) => void;
   onPause: (event: MouseEvent) => void;
   /** Starts listening for Escape, and stops held-down Enter or Space from repeating. Returns a stop function. */
   listen: (target: Document) => () => void;
@@ -57,6 +60,7 @@ export function createInputAdapter(options: InputAdapterOptions): InputAdapter {
       activate({ type: 'choose', index, modality: modalityOf(event, usesSwitch) }, choicesOpenSince()),
     onReplay: () => activate({ type: 'replay' }),
     onNext: () => activate({ type: 'next' }),
+    onMove: (move) => activate({ type: 'move', move }, choicesOpenSince()),
     onPause: () => onIntent({ type: 'pause' }),
     listen(target) {
       target.addEventListener('keydown', handleKeydown);

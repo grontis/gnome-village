@@ -13,7 +13,7 @@ const config: ResolvedConfig = {
   baseline: { trials_per_item: 2 },
   probe: { trials_per_item: 2, form_seed: 1 },
   mastery: { accuracy: 0.8, consecutive_probes: 3 },
-  play: { questions_per_session: 8, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: false },
+  play: { questions_per_session: 8, hint_1_after: 1, hint_2_after: 2, light_after: 3, show_letter: false, choose_move: false },
   feedback: { advance: 'auto', pause_ms: 1500 },
   input: { uses_switch: false, repeat_guard_ms: 300 },
   display: { choices: 3, target_size: 'large', motion: 'full' },
@@ -24,7 +24,7 @@ const config: ResolvedConfig = {
 function base(sessionId: string, seq: number) {
   return {
     event_id: `${sessionId.slice(0, 24)}${String(seq).padStart(12, '0')}`,
-    schema_version: 2 as const,
+    schema_version: 3 as const,
     student_code: 'S-001',
     session_id: sessionId,
     session_type: 'probe' as const,

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:gnome-village:overrides:v2",
+  "$id": "urn:gnome-village:overrides:v3",
   "title": "Overrides",
   "type": "object",
   "properties": {
@@ -73,6 +73,9 @@
       "maximum": 10
     },
     "show_letter": {
+      "type": "boolean"
+    },
+    "choose_move": {
       "type": "boolean"
     },
     "pause_ms": {

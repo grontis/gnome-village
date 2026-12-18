@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { pickOneView } from '@/templates';
 import { sampleSkill, sampleState } from '@/templates/pick-one/sample-state';
-import type { GameProps, LanternState } from '../types';
+import type { GameProps, LanternState, TurnProps } from '../types';
 import { GnomeVillage } from './GnomeVillage';
+import { gnomeVillage } from './index';
 
 afterEach(cleanup);
 
@@ -27,6 +28,7 @@ const propsWith = (changes: Partial<GameProps> = {}): GameProps => ({
   lanterns,
   done: 2,
   total: 8,
+  turn: null,
   lastSignal: null,
   assetUrl: (name) => `/art/${name}`,
   ...changes,
@@ -98,6 +100,61 @@ describe('GnomeVillage', () => {
     rerender(<GnomeVillage {...propsWith({ ...withFeedback('correct'), done: 8 })} />);
     expect(artNames(container)).toEqual(expect.arrayContaining(['house.lit', 'gnome.casting']));
     expect(screen.getByText('The hero has cleared the fog from the village.')).toBeTruthy();
+  });
+
+  describe('when the student chooses the move', () => {
+    const turnWith = (changes: Partial<TurnProps> = {}): TurnProps => ({
+      open: false, made: null, prompt: 'Choose a move!', onMove: () => {}, ...changes,
+    });
+    const afterTwo = (turn: TurnProps) => propsWith({ ...withFeedback('correct'), done: 2, turn });
+    const group = () => screen.queryByRole('group', { name: 'Choose a move!' });
+
+    it('holds the move back, with a full charge, while the answer is acknowledged', () => {
+      const { container } = render(<GnomeVillage {...afterTwo(turnWith())} />);
+      expect(artNames(container)).toEqual(expect.arrayContaining(['creature.sleepy', 'gnome.happy']));
+      expect(artNames(container)).not.toContain('gnome.casting');
+      expect(artNames(container).filter((name) => name?.startsWith('spark'))).toEqual(['spark.full', 'spark.full']);
+      expect(screen.getByText('The hero has 2 of 2 sparks, and has made 0 of 3 moves.')).toBeTruthy();
+      expect(screen.getByText('Yes!')).toBeTruthy();
+      expect(group()).toBeNull();
+    });
+
+    it('then offers the moves in place of the letters, with focus on the group', () => {
+      const onMove = vi.fn();
+      render(<GnomeVillage {...afterTwo(turnWith({ open: true, onMove }))} />);
+      expect(screen.getAllByRole('button').map((button) => button.textContent))
+        .toEqual(['Light beam', 'Wind gust', 'Star shower']);
+      expect(document.activeElement).toBe(group());
+      fireEvent.click(screen.getByRole('button', { name: 'Wind gust' }));
+      expect(onMove).toHaveBeenCalledWith('wind', expect.any(MouseEvent));
+    });
+
+    it('offers as many moves as there are letters to choose from', () => {
+      const view = { ...activity.view, choices: activity.view.choices.slice(0, 2) };
+      render(<GnomeVillage {...propsWith({ activity: { ...activity, view }, turn: turnWith({ open: true }) })} />);
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+    });
+
+    it.each([['light', 'beam'], ['wind', 'gust'], ['stars', 'star.shower']])('plays out %s', (made, effect) => {
+      const { container } = render(<GnomeVillage {...afterTwo(turnWith({ made }))} />);
+      expect(artNames(container)).toEqual(expect.arrayContaining(['gnome.casting', 'creature.pushed', effect]));
+      expect(artNames(container).filter((name) => ['beam', 'gust', 'star.shower'].includes(name ?? '')))
+        .toEqual([effect]);
+      expect(container.querySelectorAll('button:not([aria-disabled])')).toHaveLength(0);
+    });
+
+    it('leaves the house dark until the last move is made', () => {
+      const last = { ...withFeedback('correct'), done: 8 };
+      const { container, rerender } = render(<GnomeVillage {...propsWith({ ...last, turn: turnWith({ open: true }) })} />);
+      expect(artNames(container)).not.toContain('house.lit');
+      rerender(<GnomeVillage {...propsWith({ ...last, turn: turnWith({ made: 'light' }) })} />);
+      expect(artNames(container)).toContain('house.lit');
+    });
+
+    it('has a move due after questions 2, 5 and 8', () => {
+      const due = Array.from({ length: 9 }, (_, done) => done).filter((done) => gnomeVillage.moves?.due(done, 8));
+      expect(due).toEqual([2, 5, 8]);
+    });
   });
 
   it('adds one flare when a lantern is lit, and none after a reload', () => {

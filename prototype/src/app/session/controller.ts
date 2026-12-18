@@ -3,6 +3,7 @@ import type {
   Command, Ctx, LogEvent, Modality, Phrases, PlayProgress, ResolvedConfig, SessionStart, SessionState, Signal,
   Skill, StepResult,
 } from '@/core';
+import { games } from '@/games';
 import type { Clock, LogWriter, Speech } from '@/platform';
 
 /**
@@ -18,6 +19,8 @@ export interface SessionController {
   replay: () => void;
   /** Only does something when feedback.advance is "tap" and the answer is saved. */
   next: () => void;
+  /** Only does something while the student has a move to choose. The session goes on once it has played out. */
+  chooseMove: (move: string) => void;
   pause: () => void;
   /** Tries to save unsaved events first, and stays paused if that fails. */
   resume: () => void;
@@ -40,6 +43,13 @@ export interface SessionSnapshot {
   speechFailed: boolean;
   /** Feedback is over and the answer is saved, waiting for a tap. */
   waitingForNext: boolean;
+  /** A move in the game that this answer has earned and the student chooses, or null. */
+  turn: {
+    /** When the moves opened, on the monotonic clock. null while they are closed. */
+    openSince: number | null;
+    /** The move that was chosen. */
+    made: string | null;
+  } | null;
 }
 
 export interface SessionDeps {
@@ -83,6 +93,9 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
   let savedLate = false;
   let speechFailed = false;
   let waitingForNext = false;
+  let movesOpenSince: number | null = null;
+  /** The latest move, and how many questions were finished by then. Not logged: it says nothing about learning. */
+  let latestMove: { after: number; move: string } | null = null;
   let disposed = false;
 
   /** Goes up whenever the session moves on. Async work compares it to find out whether it is too late to act. */
@@ -102,7 +115,8 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
 
   function publish(): void {
     const unsaved = writer.unsaved();
-    snapshot = { state, lastSignal, saveFailed, unsaved, savedLate, speechFailed, waitingForNext };
+    const turn = earnedMoves() ? { openSince: movesOpenSince, made: moveMade() } : null;
+    snapshot = { state, lastSignal, saveFailed, unsaved, savedLate, speechFailed, waitingForNext, turn };
     for (const listener of [...listeners]) listener();
   }
 
@@ -128,6 +142,7 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
     clearTimeout(pauseTimer);
     speech.stop();
     waitingForNext = false;
+    movesOpenSince = null;
   }
 
   /** Does whatever the current phase is waiting for. */
@@ -166,7 +181,8 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
     const at = moment;
     const { feedback } = state.config;
     const spoken = say(feedbackPhrase());
-    if (feedback.advance === 'tap') {
+    // Choosing a move is the tap that goes on, so there is no Next as well.
+    if (feedback.advance === 'tap' && !earnedMoves()) {
       void latestSave.then((saved) => {
         if (!saved || at !== moment) return;
         waitingForNext = true;
@@ -178,8 +194,41 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
       pauseTimer = setTimeout(resolve, feedback.pause_ms);
     });
     void Promise.all([latestSave, spoken, waited]).then(([saved]) => {
-      if (saved && at === moment) dispatch({ type: 'advance' });
+      if (saved && at === moment) goOn();
     });
+  }
+
+  /** On from an answer: to the moves if the student has one to choose, or else to what comes next. */
+  function goOn(): void {
+    if (earnedMoves() && moveMade() === null) openMoves();
+    else dispatch({ type: 'advance' });
+  }
+
+  /** The moves the game has, if the answer being acknowledged has earned one for the student to choose. */
+  function earnedMoves() {
+    const { phase, session_type, last_response, config, questions_done, questions } = state;
+    if (phase !== 'feedback' || session_type !== 'play' || !last_response?.correct) return null;
+    const { moves } = games[config.game];
+    return config.play.choose_move && moves?.due(questions_done, questions.length) ? moves : null;
+  }
+
+  function moveMade(): string | null {
+    return latestMove?.after === state.questions_done ? latestMove.move : null;
+  }
+
+  function openMoves(): void {
+    movesOpenSince = clock.monotonicMs();
+    void say(phrases.choose_move);
+    publish();
+  }
+
+  function chooseMove(move: string): void {
+    const moves = earnedMoves();
+    if (!moves || movesOpenSince === null) return;
+    leaveMoment();
+    latestMove = { after: state.questions_done, move };
+    pauseTimer = setTimeout(() => dispatch({ type: 'advance' }), moves.durationMs);
+    publish();
   }
 
   function feedbackPhrase(): string {
@@ -195,7 +244,7 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
   function advanceOnceSaved(): void {
     const at = moment;
     void latestSave.then((saved) => {
-      if (saved && at === moment) dispatch({ type: 'advance' });
+      if (saved && at === moment) goOn();
     });
   }
 
@@ -249,6 +298,7 @@ function runSession(deps: SessionDeps, begin: (ctx: Ctx) => StepResult): Session
     next: unlessDisposed(() => {
       if (waitingForNext) dispatch({ type: 'advance' });
     }),
+    chooseMove: unlessDisposed(chooseMove),
     pause: unlessDisposed(() => dispatch({ type: 'pause' })),
     resume: unlessDisposed(resume),
     end: unlessDisposed(() => dispatch({ type: 'end' })),
