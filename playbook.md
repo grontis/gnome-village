@@ -36,7 +36,7 @@ The intended order for a student is **baseline once, then play often, with a pro
 | Student | What is different |
 | --- | --- |
 | S-001 | The standard setup. Two goals: A B C D and E F M W |
-| S-002 | Switch user. Two choices in play, reduced motion, and a **Next** button instead of moving on automatically |
+| S-002 | Switch user. Two choices in play (letters and moves), reduced motion, and a **Next** button instead of moving on automatically. Choosing a move takes the place of Next |
 | S-003 | No sound. The prompt is written, so probes never count toward the goal |
 
 ## Full walkthrough
@@ -54,8 +54,9 @@ A baseline asks each letter 10 times, so this is 40 questions. For a quick look,
 
 - [ ] Answer one question wrong twice. The first time, the prompt repeats. The second time, the right letter is highlighted.
 - [ ] The letter to find is shown as well as spoken. Baseline and probe only say it.
-- [ ] Answer the rest, and watch the stars above the gnome. A full set makes the gnome push the fog creature back, after questions 2, 5 and 8.
-- [ ] After the last question, the creature leaves and the house lights up. Wrong answers never set this back.
+- [ ] Answer the rest, and watch the stars above the gnome. When the set is full, after questions 2, 5 and 8, the game says "Choose a move!"
+- [ ] Choose a different move each time: light beam, wind gust, star shower. They look different but all push the fog creature back equally. There is no wrong one and no hurry.
+- [ ] After the last move, the creature leaves and the house lights up. Wrong answers never set this back.
 - [ ] Play a second session. **Lanterns cannot light in the first one:** each needs 3 right first tries, and 8 questions ask each of the 4 letters only twice.
 - [ ] Press **Hear it again**. It is always allowed and does not count as a hint.
 - [ ] Press Escape or **Pause**, then **Resume**. Switching tabs or locking the screen also pauses.
@@ -97,6 +98,7 @@ A baseline asks each letter 10 times, so this is 40 questions. For a quick look,
 | A harder game | Pick letters that look alike, such as E, F, M, W |
 | No help | Both hint settings: Off |
 | A slower pace | Seconds before the next question: 3 or more |
+| The gnome moving without being told | The gnome's moves: They happen by themselves |
 | The activity without the theme | Game: Plain |
 
 Some settings are only in files under `prototype/content/`:
@@ -106,7 +108,8 @@ Some settings are only in files under `prototype/content/`:
 | The pass mark, or how many probes in a row | `mastery` in `goals/<goal>.json` |
 | Extra taps being ignored for longer, for a student who taps repeatedly | `repeat_guard_ms` in `profiles/<student>.json` |
 | Sound, motion, or a **Next** button for one student | `audio`, `display` or `feedback` in `profiles/<student>.json` |
-| The feedback words | `phrases.json` |
+| Moves that happen by themselves for one student | `"play": { "choose_move": false }` in `profiles/<student>.json` |
+| The feedback words, and "Choose a move!" | `phrases.json` |
 
 ## Showing your friend
 
@@ -124,7 +127,8 @@ Some settings are only in files under `prototype/content/`:
 
 **Ask**
 
-- [ ] Should the student choose the gnome's move, or is watching enough?
+- [ ] Does choosing the gnome's move add to the game, or is it one step too many for some students?
+- [ ] Should the fog creature have a harmless turn of its own, such as yawning out a little fog?
 - [ ] Is the sleepy fog creature right for the students?
 - [ ] Is a 40-question baseline realistic? For A–M it would be 130.
 - [ ] Should the letter be visible in play?

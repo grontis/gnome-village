@@ -1,6 +1,6 @@
 # Gnome Village: technical spec for prototype zero
 
-Status: draft 5 · Last updated 2026-12-16 · Builds on [technical-design.md](technical-design.md)
+Status: draft 6 · Last updated 2026-12-16 · Builds on [technical-design.md](technical-design.md)
 
 ## Scope
 
@@ -29,7 +29,7 @@ Turning the design into something buildable exposed gaps and a few contradiction
 | 9 | A switch interface that sends key presses looks the same as a keyboard | The profile declares switch use; key input from that student is logged as `switch`. `mouse` is added to the enum | |
 | 10 | The draft sort key uses device time, but ISO timestamps with offsets do not sort as text | Timestamps are UTC. The local offset is stored once per session | |
 | 11 | The device never changes configuration, but the settings panel does | Panel settings are local overrides. They produce a `custom-` configuration version, so sessions run with them can always be told apart | |
-| 12 | The concept document has a battle loop where correct answers charge the hero's action. The design reduced it to lanterns | A battle in the gnome village, worked out from the questions finished. See [The battle](#the-battle) | T |
+| 12 | The concept document has a battle loop where correct answers charge the hero's action. The design reduced it to lanterns | A battle in the gnome village, worked out from the questions finished, in which the student chooses the moves. See [The battle](#the-battle) | T |
 | 13 | The concept document gives the baseline 10 items per letter, and gives no length for a probe | Baseline and probe have separate lengths: 10 and 2 | T |
 | 14 | In the concept document the student sees the letter as well as hearing it, which makes the task matching | The letter is shown in play, with a setting to turn that off. Baseline and probe only say it | T |
 
@@ -56,7 +56,7 @@ One package in the `prototype/` folder, with the layers as folders. Paths in thi
 ```text
 src/
   core/        Learning core. Pure TypeScript: no React, DOM, storage, clock or Math.random
-  templates/   Activity templates. pick-one/ is the only one
+  templates/   Activity templates: pick-one/, and pick-any/ for choices with no wrong answer
   games/       gnome-village/ and plain/
   input/       Touch, mouse and keyboard adapters
   platform/    IndexedDB, audio, clock, IDs, export
@@ -180,7 +180,7 @@ Requiring three passes in a row makes a false "met" very unlikely in every case.
 
 ## Event log
 
-The format is at version 2. Version 1 had no `baseline` or `play.show_letter` in a session's settings, and no `both` in `prompt_modality`. Version 1 events are brought up to date in memory when they are read, and the stored ones are never changed.
+The format is at version 3. Version 1 had no `baseline` or `play.show_letter` in a session's settings, and no `both` in `prompt_modality`. Version 2 had no `play.choose_move`. Older events are brought up to date in memory when they are read, and the stored ones are never changed.
 
 ### Event types
 
@@ -287,6 +287,7 @@ The mastery values, the number of choices, the baseline length and showing the l
 | `play.hint_2_after` | 2 | 1 to 5, or off | Wrong answers before the highlight | Yes |
 | `play.light_after` | 3 | 1 to 10 | Correct answers to light a lantern | Yes |
 | `play.show_letter` | On | On, off | Whether play also shows the letter to find | Yes |
+| `play.choose_move` | On | On, off | Whether the student chooses the hero's moves, in the gnome village | Yes |
 | `feedback.pause_ms` | 1500 | 500 to 5000 | Wait before the next question | Yes |
 | `display.target_size` | Large | Standard, large | Size of choices | Yes |
 | `game` | Gnome village | Gnome village, plain | Presentation, from step 4 | Yes |
@@ -317,12 +318,16 @@ The teacher's tap on Start also unlocks audio, because browsers block sound unti
 
 ### The battle
 
-Each question finished gives the hero one spark, however many tries it took. When the charge is full, the hero makes a move: light from a staff pushes the creature back, it shrinks, and the fog thins. The last question always completes the last move. The creature drifts off and the house lights up.
+Each question finished gives the hero one spark, however many tries it took. When the charge is full, the student chooses the hero's move from big picture buttons: light beam, wind gust or star shower. The move pushes the creature back, it shrinks, and the fog thins. The last question always completes the last move. The creature drifts off and the house lights up.
 
-- **There is no way to lose.** The creature never attacks, and nothing is on a clock.
-- **It has no state of its own.** `battleAt(done, total)` in `games/gnome-village` works it out from the questions finished, so it cannot affect scoring, and an interrupted session needs nothing extra.
+- **There is no way to lose.** Every move does the same, the creature never attacks, and nothing is on a clock.
+- **Choosing is the size of an answer.** The moves take the place of the letters, at the same size, and there are as many of them as `display.choices`, always in the same order. The game says and shows "Choose a move!"
+- **Choosing can be turned off,** for everyone in the settings panel or for one student in the profile (`play.choose_move`). Moves then happen by themselves as soon as the answer is given.
+- **A choice is not logged.** It says nothing about learning. The time it takes is never part of `response_ms`, but it does count as active time, except after the last answer.
+- **It has no state of its own.** `battleAt(done, total)` in `games/gnome-village` works it out from the questions finished, so it cannot affect scoring. The session controller holds back the next question until a move is chosen, and the core does not know about moves. A choice that was open when the app closed is offered again.
 - **Moves take 2 or 3 sparks.** A session of `total` questions has `ceil(total / 3)` moves, spread evenly. Eight questions give moves after questions 2, 5 and 8.
-- **A move lasts at most 1.2 seconds,** inside the pause after an answer. It adds no waiting. With reduced motion the poses change and nothing moves.
+- **A move lasts at most 1.2 seconds.** When it happens by itself, that is inside the pause after an answer and adds no waiting. When it is chosen, the next question comes 1.8 seconds after the choice. With reduced motion the poses change and nothing moves.
+- **With `feedback.advance` on tap,** choosing a move stands in for pressing Next, so a switch user makes no extra press.
 
 ### Progress graph
 
@@ -335,7 +340,7 @@ Each goal on the Sessions screen has a graph of accuracy in its baselines and pr
 ## Input and accessibility
 
 - Choices are native `<button>` elements, triggered by `click`. That covers touch, mouse, Enter, Space and most switch interfaces, and lets a student slide off a button to cancel.
-- Tab moves between controls in this order: choices, replay, pause. Escape pauses.
+- Tab moves between controls in this order: choices (letters or moves), replay, pause. Escape pauses.
 - There are no single-letter or number shortcuts, because WCAG 2.1.4 requires a way to turn those off.
 - When a question appears, focus moves to the group of choices and not to the first choice, so a stray key press does not answer.
 - Choices are at least 120 CSS px (standard) or 200 px (large), with at least 24 px between them. In a window less than 600 px high, such as a zoomed one, large choices shrink so that all of them stay in view, but never below 120 px.
@@ -439,7 +444,7 @@ The spec left these open. They follow the closest rule above and are easy to cha
 
 Defaults are in place, so these can be answered while the build is under way.
 
-1. Should the student choose the hero's move, or is watching it enough?
+1. The student now chooses the hero's move. Does that add to the game, or is it one step too many for some students?
 2. Is a sleepy fog creature right for these students, or should it be fog with no face?
 3. With 10 questions per letter, a baseline has 40 questions for A–D and 130 for A–M. Is that realistic, and over how many sittings?
 4. Should the letter be visible in play, given that this makes it a matching task and lets lanterns light from matching?

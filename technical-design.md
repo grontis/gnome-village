@@ -1,6 +1,6 @@
 # Gnome Village: technical design
 
-Status: draft · Last updated 2026-12-14
+Status: draft · Last updated 2026-12-17
 
 ## Summary
 
@@ -98,11 +98,11 @@ The proposal is that prompts and feedback play from pre-recorded clips, and it i
 
 ### Art and visual assets
 
-The prototype uses simple, free-to-use art, and the design keeps all art replaceable. The team has no artist, so custom art waits until the core loop is proven with students.
+The prototype uses simple AI-generated art, and the design keeps all art replaceable. The team has no artist, so custom art waits until the core loop is proven with students.
 
 - **Art is content, not code.** The game layer asks for an asset by name, such as "lantern lit," and a theme pack maps each name to a file. An artist can later deliver a replacement pack with no code changes.
 - **A flat vector style.** SVG shapes scale to any screen, stay small and animate with CSS.
-- **Public-domain sources first.** [Kenney's game assets](https://kenney.nl/support) are CC0, which allows commercial use with no attribution.
+- **AI-generated art for the prototype.** The prototype's SVG art was generated with AI for this project, instead of coming from a public-domain pack such as [Kenney's game assets](https://kenney.nl/support). Copyright in AI-generated art is unsettled, so this art is a placeholder until an artist replaces it.
 - **A license ledger from the first asset.** One file lists each asset, its source and its license. Assets licensed for non-commercial use only are excluded, because the product is meant to be sold.
 - **The letterforms matter most.** In a letter-recognition pilot the font is the main visual asset. [Andika](https://fontsource.org/fonts/andika/about) was designed for beginning readers and carries the SIL Open Font License, so it is a candidate for the teacher to review. The app serves its own font files.
 
@@ -390,7 +390,7 @@ Four questions need the teacher, and four need the engineer. Until the teacher's
 | Risk | Mitigation |
 | --- | --- |
 | Scope creep from the larger game vision | Hold to the one-skill slice until the pilot is complete |
-| No artist on the team, and game art takes more effort than code | Free-to-use art in the prototype, loaded as a replaceable theme pack; commission an artist after the loop is proven |
+| No artist on the team, and game art takes more effort than code | AI-generated art in the prototype, loaded as a replaceable theme pack; commission an artist after the loop is proven |
 | Unsynced data lost from a device | Local-only prototype uses sample data; later, sync often and show unsynced sessions |
 | The game's data does not match how a goal is written | Confirm receptive or expressive wording before the pilot |
 | District approval takes longer than the build | Start the district conversation during prototype zero |

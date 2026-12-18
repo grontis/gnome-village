@@ -4,6 +4,8 @@ Status: built · 2026-12-16 · Extends [technical-spec.md](technical-spec.md)
 
 The first prototype covered the concept document's learning and data side but not its battle loop, baseline length or progress graph. This plan added them in four steps. The three decisions below were approved as recommended.
 
+**Changed since:** the student now chooses the hero's move, so decision 1 and the parts of step 1 about moves happening by themselves describe only what the setting "They happen by themselves" does. [The battle](technical-spec.md#the-battle) in the spec is up to date.
+
 ## What gets built
 
 | Concept document | Plan | Step |
